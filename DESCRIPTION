@@ -25,7 +25,8 @@ Imports:
     stats,
     utils,
     ggplot2,
-    jsonlite
+    jsonlite,
+    openalexEcosystemCore
 Suggests:
     knitr,
     quarto,
@@ -40,3 +41,5 @@ BugReports: https://github.com/openalexPro/openalexVectorComp/issues
 RoxygenNote: 7.3.3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.0.0
+Remotes:
+    openalexEcosystemCore=openalexPro/openalexPro_Ecosystem/pkg/openalexEcosystemCore

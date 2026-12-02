@@ -17,7 +17,7 @@ testthat::test_that(".openai_batch_request validates backend and token", {
   ovc_local_token(NA)
   testthat::expect_error(
     req_fun(oa_http_backend(), "/files"),
-    "`OVC_API_TOKEN` is required"
+    "An API key is required"
   )
 })
 

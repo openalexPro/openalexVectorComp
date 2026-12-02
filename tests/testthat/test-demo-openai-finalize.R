@@ -133,12 +133,7 @@ testthat::test_that("demo_finalize_openai_batch writes comparison outputs when b
 testthat::test_that("demo_finalize_openai_batch accepts api_key argument for token-scoped call", {
   demo_dir <- make_demo_openai_workspace()
 
-  old <- Sys.getenv("OVC_API_TOKEN", unset = "")
-  on.exit(
-    if (nzchar(old)) Sys.setenv(OVC_API_TOKEN = old) else Sys.unsetenv("OVC_API_TOKEN"),
-    add = TRUE
-  )
-  Sys.unsetenv("OVC_API_TOKEN")
+  ovc_local_token(NA)
 
   out <- testthat::with_mocked_bindings(
     openalexVectorComp::demo_finalize_openai_batch(
@@ -149,7 +144,7 @@ testthat::test_that("demo_finalize_openai_batch accepts api_key argument for tok
       verbose = FALSE
     ),
     batch_status_openai = function(project_dir, label, refresh_remote) {
-      testthat::expect_identical(Sys.getenv("OVC_API_TOKEN"), "temp-test-key")
+      testthat::expect_identical(ovc_token(), "temp-test-key")
       data.frame()
     },
     .package = "openalexVectorComp"
@@ -157,7 +152,7 @@ testthat::test_that("demo_finalize_openai_batch accepts api_key argument for tok
 
   testthat::expect_false(isTRUE(out$comparison_ready))
   testthat::expect_match(out$message, "No batch submission state found")
-  testthat::expect_identical(Sys.getenv("OVC_API_TOKEN", unset = ""), "")
+  testthat::expect_null(ovc_token())
 })
 
 testthat::test_that("demo_finalize_openai_batch validates arguments and workspace", {
@@ -206,7 +201,7 @@ testthat::test_that("demo_finalize_openai_batch reports pending batches and rest
   )
   testthat::expect_false(out$comparison_ready)
   testthat::expect_identical(out$collect$checked_jobs, 0L)
-  testthat::expect_identical(Sys.getenv("OVC_API_TOKEN"), "outer-token")
+  testthat::expect_identical(ovc_token(), "outer-token")
 })
 
 testthat::test_that("demo_finalize_openai_batch announces a written comparison when verbose", {

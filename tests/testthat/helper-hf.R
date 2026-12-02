@@ -1,40 +1,19 @@
-ovc_set_hf_token_from_keyring <- function() {
-  token <- trimws(Sys.getenv("OVC_API_TOKEN", unset = ""))
-  if (!nzchar(token)) {
-    try(
-      Sys.setenv(OVC_API_TOKEN = keyring::key_get("API_huggingface")),
-      silent = TRUE
-    )
-    token <- trimws(Sys.getenv("OVC_API_TOKEN", unset = ""))
-  }
-  if (!nzchar(token)) {
-    token <- trimws(Sys.getenv("API_huggingface", unset = ""))
-  }
-  if (!nzchar(token)) {
-    token <- trimws(Sys.getenv("HF_TOKEN", unset = ""))
-  }
-  if (nzchar(token)) {
-    Sys.setenv(OVC_API_TOKEN = token)
-  }
-  invisible(token)
+# HF token for live tests: keyring entry "API_huggingface", else env var
+# HF_TOKEN, else the package's key.
+ovc_hf_token <- function() {
+  token <- tryCatch(keyring::key_get("API_huggingface"), error = function(e) "")
+  if (!nzchar(token)) token <- Sys.getenv("HF_TOKEN")
+  if (!nzchar(token)) token <- openalexEcosystemCore::eco_key("openalexVectorComp") %||% ""
+  trimws(token)
 }
 
-ovc_enable_demo_render_test <- function() {
-  token <- ovc_set_hf_token_from_keyring()
-  if (nzchar(token)) {
-    Sys.setenv(OVC_RUN_DEMO_RENDER_TEST = "true")
-    return(TRUE)
-  }
-  Sys.setenv(OVC_RUN_DEMO_RENDER_TEST = "false")
-  FALSE
-}
-
-ovc_skip_if_no_hf <- function() {
-  token <- ovc_set_hf_token_from_keyring()
+ovc_skip_if_no_hf <- function(env = parent.frame()) {
+  token <- ovc_hf_token()
   testthat::skip_if(
     !nzchar(token),
-    "`OVC_API_TOKEN` is required for HF integration tests."
+    "A Hugging Face token is required for HF integration tests."
   )
+  ovc_local_token(token, env = env)
 
   probe <- try(
     httr2::request(

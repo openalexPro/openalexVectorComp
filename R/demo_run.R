@@ -146,12 +146,12 @@ run_demo_openalex <- function(
   if (isTRUE(render)) {
     provider <- tolower(as.character(backend$provider %||% ""))
     if (provider %in% c("hf", "openai")) {
-      token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-      if (!nzchar(token)) {
+      if (is.null(openalexEcosystemCore::eco_key("openalexVectorComp"))) {
         stop(
-          "`OVC_API_TOKEN` is required for provider `",
+          "An API key is required for provider `",
           provider,
-          "` when `render = TRUE`."
+          "` when `render = TRUE`. ",
+          .no_key_hint()
         )
       }
     }
@@ -181,10 +181,12 @@ run_demo_openalex <- function(
 #' Create and optionally run an OpenAI-based demo project via Quarto
 #'
 #' Uses the same demo structure as [run_demo_openalex()], but configures
-#' an OpenAI backend and requires an explicit API key argument. The key is set
-#' in `OVC_API_TOKEN` for the duration of the call.
+#' an OpenAI backend. The key is used for the duration of the call, including
+#' the Quarto render.
 #'
-#' @param api_key OpenAI API key. Must be a non-empty string.
+#' @param api_key OpenAI API key. Defaults to the key in the keyring entry named
+#'   by the `api_key` setting (default `"API_embedding"`), read with
+#'   [openalexEcosystemCore::eco_key()]. Must be a non-empty string.
 #' @param demo_dir Demo workspace directory. Defaults to
 #'   `file.path(getwd(), "demos", "openai")`.
 #' @param render Logical; if `TRUE` (default), run `quarto render` on the
@@ -201,7 +203,7 @@ run_demo_openalex <- function(
 #' @return Invisibly returns a list with project paths and render status.
 #' @export
 run_demo_openai <- function(
-  api_key,
+  api_key = openalexEcosystemCore::eco_key("openalexVectorComp"),
   demo_dir = file.path(getwd(), "demos", "openai"),
   render = TRUE,
   model = "text-embedding-3-small",
@@ -212,22 +214,13 @@ run_demo_openai <- function(
   verbose = TRUE
 ) {
   if (!is.character(api_key) || length(api_key) != 1 || !nzchar(trimws(api_key))) {
-    stop("`api_key` must be a non-empty character string.")
+    stop("`api_key` must be a non-empty character string. ", .no_key_hint())
   }
   if (!is.character(model) || length(model) != 1 || !nzchar(trimws(model))) {
     stop("`model` must be a non-empty character string.")
   }
 
-  old_token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-  on.exit(
-    if (nzchar(old_token)) {
-      Sys.setenv(OVC_API_TOKEN = old_token)
-    } else {
-      Sys.unsetenv("OVC_API_TOKEN")
-    },
-    add = TRUE
-  )
-  Sys.setenv(OVC_API_TOKEN = trimws(api_key))
+  .local_api_key(trimws(api_key))
 
   backend <- backend_config(
     provider = "openai",
@@ -255,7 +248,6 @@ run_demo_openai <- function(
   finalize_cmd <- paste0(
     "openalexVectorComp::demo_finalize_openai_batch(\n",
     "  demo_dir = \"", out$demo_dir, "\",\n",
-    "  api_key = keyring::key_get(\"API_openai_ipbes\"),\n",
     "  label = \"corpus_batch\"\n",
     ")"
   )
@@ -280,8 +272,10 @@ run_demo_openai <- function(
 #'
 #' @param demo_dir Demo workspace directory created by
 #'   [run_demo_openai()] or [run_demo_openalex()].
-#' @param api_key Optional OpenAI API key. If provided, it is set in
-#'   `OVC_API_TOKEN` for the duration of this call.
+#' @param api_key Optional OpenAI API key, used for the duration of this call.
+#'   If `NULL` (default), the key in the keyring entry named by the `api_key`
+#'   setting (default `"API_embedding"`) is used, read with
+#'   [openalexEcosystemCore::eco_key()].
 #' @param label Batch embedding label to finalize. Defaults to `"corpus_batch"`.
 #' @param refresh_remote Logical; forwarded to
 #'   [batch_status_openai()].
@@ -313,17 +307,8 @@ demo_finalize_openai_batch <- function(
     stop("`verbose` must be TRUE or FALSE.")
   }
 
-  old_token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-  on.exit(
-    if (nzchar(old_token)) {
-      Sys.setenv(OVC_API_TOKEN = old_token)
-    } else {
-      Sys.unsetenv("OVC_API_TOKEN")
-    },
-    add = TRUE
-  )
   if (!is.null(api_key)) {
-    Sys.setenv(OVC_API_TOKEN = trimws(api_key))
+    .local_api_key(trimws(api_key))
   }
 
   demo_dir <- normalizePath(demo_dir, mustWork = FALSE)

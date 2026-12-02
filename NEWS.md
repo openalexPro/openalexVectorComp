@@ -3,6 +3,14 @@
 ## development version
 
 - Requires R >= 4.5, the ecosystem minimum (openalexPro/openalexPro_Ecosystem#8).
+- Breaking: the bearer token for the embedding backends now comes from
+  openalexEcosystemCore: the `api_key` setting holds the name of the keyring
+  entry (default `"API_embedding"`; change it with
+  `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "<entry>")`),
+  and the key is read with `openalexEcosystemCore::eco_key()`. The environment
+  variable `OVC_API_TOKEN` is no longer read. `run_demo_openai()`'s `api_key`
+  now defaults to that key. openalexVectorComp now imports
+  openalexEcosystemCore (openalexPro/openalexPro_Ecosystem#8).
 
 ## 0.3.6
 

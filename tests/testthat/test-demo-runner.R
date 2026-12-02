@@ -200,7 +200,7 @@ testthat::test_that("run_demo_openalex render requires a token for hosted provid
   d <- tempfile("ovc_demo_notoken_")
   testthat::expect_error(
     run_demo_openalex(demo_dir = d, render = TRUE, backend = ovc_hf_backend(), verbose = FALSE),
-    "`OVC_API_TOKEN` is required for provider `hf`"
+    "An API key is required for provider `hf`"
   )
 })
 
@@ -251,7 +251,7 @@ testthat::test_that("run_demo_openai validates model, restores token and prints 
   testthat::expect_match(txt, "OpenAI batch finalize command:")
   testthat::expect_match(out$openai_batch_finalize_command, "demo_finalize_openai_batch\\(")
   testthat::expect_match(out$openai_batch_status_command, "label = \"corpus_batch\"")
-  testthat::expect_identical(Sys.getenv("OVC_API_TOKEN"), "previous-token")
+  testthat::expect_identical(ovc_token(), "previous-token")
 })
 
 testthat::test_that("demo fixture helpers report missing files and columns", {

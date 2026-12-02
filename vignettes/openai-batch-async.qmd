@@ -56,7 +56,10 @@ flowchart TD
 
 # Prerequisites
 
-- `OVC_API_TOKEN` is set to a valid OpenAI API token.
+- A valid OpenAI API token is in the keyring entry named by the `api_key`
+  setting (default `"API_embedding"`: `keyring::key_set("API_embedding")`; to
+  use another entry:
+  `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")`).
 - Backend is configured with `provider = "openai"`.
 - Corpus exists under `project_dir/<corpus_name>` with columns:
   - `id`, `title`, `abstract`
@@ -69,7 +72,7 @@ backend <- backend_config(
   model = "text-embedding-3-small"
 )
 
-Sys.getenv("OVC_API_TOKEN")
+!is.null(openalexEcosystemCore::eco_key("openalexVectorComp"))
 ```
 
 # Step 1: Submit jobs
@@ -190,11 +193,12 @@ This keeps downstream functions unchanged:
 Check token in the render/session that runs submission:
 
 ```{r}
-Sys.getenv("OVC_API_TOKEN")
+openalexEcosystemCore::eco_get("openalexVectorComp", "api_key") # keyring entry
+!is.null(openalexEcosystemCore::eco_key("openalexVectorComp"))   # key found?
 ```
 
 If you can call the embeddings endpoint manually but package calls fail,
-confirm no example code overwrites `OVC_API_TOKEN` during execution.
+check that the keyring entry above holds the same token.
 
 ## 2) Single oversized records
 

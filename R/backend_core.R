@@ -131,8 +131,12 @@ backend_info <- function(backend = backend_config()) {
 #' Embed texts via configured backend
 #'
 #' Uses the configured backend adapter to embed a character vector of texts.
-#' For authenticated providers, set `OVC_API_TOKEN` in the environment. The
-#' adapter sends it as a bearer token.
+#' For authenticated providers, the token is the key in the keyring entry named
+#' by the `api_key` setting (default `"API_embedding"`; add the key with
+#' `keyring::key_set("API_embedding")` or point the setting to another entry
+#' with `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "<entry>")`),
+#' read with [openalexEcosystemCore::eco_key()]. The adapter sends it as a
+#' bearer token.
 #'
 #' @param texts Character vector of input texts.
 #' @param backend Backend configuration from [backend_config()].
@@ -269,11 +273,41 @@ backend_save <- function(
 .embedding_request_base <- function(url, backend) {
   req <- httr2::request(url) |>
     httr2::req_method("POST")
-  token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-  if (nzchar(token)) {
+  token <- openalexEcosystemCore::eco_key("openalexVectorComp")
+  if (!is.null(token)) {
     req <- httr2::req_headers(req, Authorization = paste("Bearer", token))
   }
   req
+}
+
+# Make eco_key("openalexVectorComp") return `key` (`NULL`: no key) until the
+# frame `env` exits, in this session and in child R sessions such as a Quarto
+# render: keyring's env backend, with the key in a variable named like the entry.
+# ponytail: a `keyring_backend` option set by the user beats R_KEYRING_BACKEND;
+# the key then comes from that backend instead.
+.no_key_hint <- function() {
+  paste0(
+    "Add it with keyring::key_set(\"API_embedding\"), or name another keyring ",
+    "entry with openalexEcosystemCore::eco_set(\"openalexVectorComp\", api_key = \"<entry>\")."
+  )
+}
+
+.local_api_key <- function(key, env = parent.frame()) {
+  entry <- openalexEcosystemCore::eco_get("openalexVectorComp", "api_key")
+  if (!nzchar(entry)) {
+    return(invisible())
+  }
+  vars <- c("R_KEYRING_BACKEND", entry)
+  old <- Sys.getenv(vars, unset = NA, names = TRUE)
+  restore <- function() {
+    for (v in vars) {
+      if (is.na(old[[v]])) Sys.unsetenv(v) else do.call(Sys.setenv, stats::setNames(list(old[[v]]), v))
+    }
+  }
+  do.call(base::on.exit, list(as.call(list(restore)), add = TRUE, after = FALSE), envir = env)
+  Sys.setenv(R_KEYRING_BACKEND = "env")
+  if (is.null(key)) Sys.unsetenv(entry) else do.call(Sys.setenv, stats::setNames(list(key), entry))
+  invisible()
 }
 
 .embedding_as_matrix <- function(x) {

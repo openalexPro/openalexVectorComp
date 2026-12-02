@@ -254,6 +254,11 @@ The batch helpers have different roles:
 `comparison_ready = FALSE` instead of error when not ready yet.
 
 ::: {.callout-tip}
+The API key is read from the keyring entry named by the `api_key` setting
+(default `"API_embedding"`): add it with `keyring::key_set("API_embedding")`,
+or use an existing entry with
+`openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")`.
+
 After render, check and finalize OpenAI batch jobs with:
 ```r
 openalexVectorComp::batch_status_openai(
@@ -264,7 +269,6 @@ openalexVectorComp::batch_status_openai(
 
 openalexVectorComp::demo_finalize_openai_batch(
   demo_dir = ".",
-  api_key = keyring::key_get("API_openai_ipbes"),
   label = "corpus_batch"
 )
 ```
@@ -332,7 +336,7 @@ if (!identical(provider_name, "openai")) {
     message(
       "Run later: openalexVectorComp::demo_finalize_openai_batch(\"",
       normalizePath(getwd(), mustWork = FALSE),
-      "\", api_key = keyring::key_get(\"API_openai_ipbes\"))"
+      "\")"
     )
   } else {
     finalize_out$summary_df

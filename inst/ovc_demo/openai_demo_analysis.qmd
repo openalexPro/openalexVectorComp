@@ -276,6 +276,11 @@ Interpretation guide:
 - `finalize` answers: *Can I already compare direct and batch vectors?*
 
 ::: {.callout-tip}
+The API key is read from the keyring entry named by the `api_key` setting
+(default `"API_embedding"`): add it with `keyring::key_set("API_embedding")`,
+or use an existing entry with
+`openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")`.
+
 Use these commands after render to check and finalize batch jobs:
 ```r
 openalexVectorComp::batch_status_openai(
@@ -286,7 +291,6 @@ openalexVectorComp::batch_status_openai(
 
 openalexVectorComp::demo_finalize_openai_batch(
   demo_dir = ".",
-  api_key = keyring::key_get("API_openai_ipbes"),
   label = "corpus_batch"
 )
 ```
@@ -349,7 +353,7 @@ if (!isTRUE(finalize_out$comparison_ready)) {
   message(
     "Run later: openalexVectorComp::demo_finalize_openai_batch(",
     "\"", normalizePath(getwd(), mustWork = FALSE), "\"",
-    ", api_key = keyring::key_get(\"API_openai_ipbes\"))"
+    ")"
   )
 } else {
   finalize_out$summary_df

@@ -2,9 +2,9 @@
   if (!is.list(backend) || is.null(backend$base_url)) {
     stop("`backend` must include `base_url`.")
   }
-  token <- trimws(Sys.getenv("OVC_API_TOKEN", unset = ""))
+  token <- trimws(openalexEcosystemCore::eco_key("openalexVectorComp") %||% "")
   if (!nzchar(token)) {
-    stop("`OVC_API_TOKEN` is required for OpenAI Batch API calls.")
+    stop("An API key is required for OpenAI Batch API calls. ", .no_key_hint())
   }
 
   url <- paste0(sub("/+$", "", as.character(backend$base_url)), path)
