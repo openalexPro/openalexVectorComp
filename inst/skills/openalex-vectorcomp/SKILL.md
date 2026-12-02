@@ -132,9 +132,9 @@ openai_batch/model_id=…/label=…/    (batch work files)
 
 ## Pitfalls
 
-- Compare only embeddings of **one model**. `distance_reference_cosine()` defaults to
-  `embeddings_dir = "model_id=BAAI_bge-small-en-v1.5"`; set it for any other model.
-  `distance_ridge()` picks the model folder only when there is exactly one.
+- Compare only embeddings of **one model**. `distance_reference_cosine()` and
+  `distance_ridge()` use the only `model_id=` folder below `embeddings/`; with several
+  they stop and `embeddings_dir = "model_id=…"` must name one.
 - Corpus and reference works must be embedded with distinct `label`s.
 - `distance_reference_cosine()` builds the full matrix in memory; `max_cells`
   (5e7) stops it on very large corpus × reference sizes. Use the ridge model then.

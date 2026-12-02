@@ -76,6 +76,17 @@ Template:
 
 ### Entries
 
+- Date: 2026-12-02
+- Scope: model folder of `distance_reference_cosine()` and `distance_ridge()`
+- Decision: one resolver `.resolve_embeddings_dir()`; `embeddings_dir = NULL` uses the
+  only `model_id=` folder (or a flat legacy `embeddings/`), several models are an error.
+- Why: the cosine default named the bge model even for OpenAI projects, and
+  `distance_ridge()` read every model folder together when there were several.
+- Alternatives considered: pick the newest model folder (silent, surprising).
+- Impact: calls that relied on the bge default in a multi-model project must pass
+  `embeddings_dir`; output paths unchanged.
+- Follow-up tasks: none.
+
 - Date: 2026-04-01
 - Scope: OpenAI demo and batch comparison robustness
 - Decision: Implement two-phase OpenAI batch demo flow with

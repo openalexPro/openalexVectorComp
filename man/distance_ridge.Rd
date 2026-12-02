@@ -11,7 +11,8 @@ distance_ridge(
   fit_path = NULL,
   batch_size = 1e+05,
   regularization = 1e-06,
-  verbose = TRUE
+  verbose = TRUE,
+  embeddings_dir = NULL
 )
 }
 \arguments{
@@ -31,6 +32,10 @@ Defaults to \code{"reference"}.}
 inversion.}
 
 \item{verbose}{Logical; print progress messages.}
+
+\item{embeddings_dir}{Model subfolder under \code{project_folder/embeddings}, e.g.
+\code{"model_id=BAAI_bge-small-en-v1.5"}. \code{NULL} (default) uses the only model
+there; with several models it must be given.}
 }
 \value{
 Invisibly the model output directory under

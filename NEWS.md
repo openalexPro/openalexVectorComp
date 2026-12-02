@@ -2,6 +2,12 @@
 
 ## development version
 
+- `distance_reference_cosine()` and `distance_ridge()` find the model folder below
+  `embeddings/` the same way: `embeddings_dir = NULL` (now the default of
+  `distance_reference_cosine()`, was the bge model; new argument of
+  `distance_ridge()`) uses the only model, and several models are an error instead
+  of a wrong default or, in `distance_ridge()`, reading all models together.
+
 - Agent skill `openalex-vectorcomp` in `inst/skills` (STANDARD P11,
   openalexPro/openalexPro_Ecosystem#7); install it with
   `openalexEcosystemCore::skill_install(which = "packages")`.

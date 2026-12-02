@@ -15,7 +15,8 @@
 #'
 #' @param project_folder Project root directory containing `embeddings/`.
 #' @param embeddings_dir Model subfolder under `project_folder/embeddings`, e.g.
-#'   `"model_id=BAAI_bge-small-en-v1.5"`.
+#'   `"model_id=BAAI_bge-small-en-v1.5"`. `NULL` (default) uses the only model
+#'   there; with several models it must be given.
 #' @param corpus_label Label partition used as corpus side. Defaults to
 #'   `"corpus"`.
 #' @param reference_label Label partition used as reference side. Defaults to
@@ -31,7 +32,7 @@
 #' @export
 distance_reference_cosine <- function(
   project_folder,
-  embeddings_dir = "model_id=BAAI_bge-small-en-v1.5",
+  embeddings_dir = NULL,
   corpus_label = "corpus",
   reference_label = "reference",
   batch_size = 100000,
@@ -48,10 +49,8 @@ distance_reference_cosine <- function(
     stop("`max_cells` must be a positive number.")
   }
 
-  embeddings_path <- normalizePath(
-    file.path(project_folder, "embeddings", embeddings_dir),
-    mustWork = TRUE
-  )
+  emb <- .resolve_embeddings_dir(project_folder, embeddings_dir)
+  embeddings_path <- emb$path
 
   corpus_label <- trimws(corpus_label)
   reference_label <- trimws(reference_label)
@@ -62,7 +61,7 @@ distance_reference_cosine <- function(
     file.path(
       project_folder,
       "distance_reference_cosine",
-      embeddings_dir,
+      emb$model_part,
       paste0("corpus_label=", corpus_label_part),
       paste0("reference_label=", reference_label_part)
     ),

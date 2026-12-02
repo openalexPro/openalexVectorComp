@@ -7,6 +7,9 @@
 #' @param reference_label Label partition used to fit the reference area.
 #'   Defaults to `"reference"`.
 #' @param corpus_label Label partition to score. Defaults to `"corpus"`.
+#' @param embeddings_dir Model subfolder under `project_folder/embeddings`, e.g.
+#'   `"model_id=BAAI_bge-small-en-v1.5"`. `NULL` (default) uses the only model
+#'   there; with several models it must be given.
 #' @param fit_path Optional path to an existing reference-area fit (`.rds`). If
 #'   `NULL`, a new fit is created at `project_folder/ridge_fit.rds`.
 #' @param batch_size Approximate number of rows per Arrow scan batch.
@@ -24,7 +27,8 @@ distance_ridge <- function(
   fit_path = NULL,
   batch_size = 100000,
   regularization = 1e-6,
-  verbose = TRUE
+  verbose = TRUE,
+  embeddings_dir = NULL
 ) {
   if (!is.character(reference_label) || length(reference_label) != 1 || !nzchar(trimws(reference_label))) {
     stop("`reference_label` must be a non-empty character string.")
@@ -39,22 +43,10 @@ distance_ridge <- function(
   reference_label <- trimws(reference_label)
   corpus_label <- trimws(corpus_label)
 
-  embeddings <- normalizePath(file.path(project_folder, "embeddings"), mustWork = TRUE)
-
-  # Resolve embeddings model directory (model_id=...)
-  emb_path <- embeddings
+  emb <- .resolve_embeddings_dir(project_folder, embeddings_dir)
+  model_dir_emb <- emb$path
   meta_name <- "embed_model.yaml"
   legacy_meta_name <- "_tei_info.yaml"
-  model_dir_emb <- if (
-    file.exists(file.path(emb_path, meta_name)) ||
-      file.exists(file.path(emb_path, legacy_meta_name))
-  ) {
-    emb_path
-  } else {
-    subs <- list.dirs(emb_path, full.names = TRUE, recursive = FALSE)
-    subs <- subs[grepl("^model_id=", basename(subs))]
-    if (length(subs) == 1) subs[[1]] else emb_path
-  }
   if (verbose) {
     message("Using embeddings from ", model_dir_emb)
   }
@@ -81,22 +73,7 @@ distance_ridge <- function(
     dir.create(task_root, recursive = TRUE)
   }
 
-  model_part <- basename(model_dir_emb)
-  if (!grepl("^model_id=", model_part)) {
-    meta_path <- file.path(model_dir_emb, meta_name)
-    if (!file.exists(meta_path)) {
-      meta_path <- file.path(model_dir_emb, legacy_meta_name)
-    }
-    if (file.exists(meta_path)) {
-      meta <- try(backend_read(meta_path), silent = TRUE)
-      if (!inherits(meta, "try-error")) {
-        mid <- meta$model %||% NULL
-        if (!is.null(mid) && nzchar(mid)) {
-          model_part <- paste0("model_id=", gsub("/", "_", mid, fixed = TRUE))
-        }
-      }
-    }
-  }
+  model_part <- emb$model_part
 
   corpus_label_part <- gsub("/", "_", corpus_label, fixed = TRUE)
   reference_label_part <- gsub("/", "_", reference_label, fixed = TRUE)

@@ -6,7 +6,7 @@
 \usage{
 distance_reference_cosine(
   project_folder,
-  embeddings_dir = "model_id=BAAI_bge-small-en-v1.5",
+  embeddings_dir = NULL,
   corpus_label = "corpus",
   reference_label = "reference",
   batch_size = 1e+05,
@@ -18,7 +18,8 @@ distance_reference_cosine(
 \item{project_folder}{Project root directory containing \verb{embeddings/}.}
 
 \item{embeddings_dir}{Model subfolder under \code{project_folder/embeddings}, e.g.
-\code{"model_id=BAAI_bge-small-en-v1.5"}.}
+\code{"model_id=BAAI_bge-small-en-v1.5"}. \code{NULL} (default) uses the only model
+there; with several models it must be given.}
 
 \item{corpus_label}{Label partition used as corpus side. Defaults to
 \code{"corpus"}.}

@@ -795,3 +795,24 @@ testthat::test_that("calibrate_threshold builds a grid, picks the best F1 and re
     "`labels_parquet` is required"
   )
 })
+
+testthat::test_that("distance functions use the only model and refuse to mix several", {
+  p <- make_distance_test_project()
+  out <- openalexVectorComp::distance_reference_cosine(p$project_folder, verbose = FALSE)
+  testthat::expect_match(out, p$model_part, fixed = TRUE)
+
+  emb <- arrow::open_dataset(file.path(p$project_folder, "embeddings", p$model_part),
+                             factory_options = list(exclude_invalid_files = TRUE)) |> dplyr::collect()
+  arrow::write_dataset(emb, file.path(p$project_folder, "embeddings", "model_id=other"),
+                       partitioning = c("label", "batch"))
+  testthat::expect_error(
+    openalexVectorComp::distance_reference_cosine(p$project_folder, verbose = FALSE),
+    "Several models.*embeddings_dir"
+  )
+  testthat::expect_error(
+    openalexVectorComp::distance_ridge(p$project_folder, verbose = FALSE),
+    "Several models.*embeddings_dir"
+  )
+  out <- openalexVectorComp::distance_ridge(p$project_folder, embeddings_dir = "model_id=other", verbose = FALSE)
+  testthat::expect_match(out, "model_id=other", fixed = TRUE)
+})
