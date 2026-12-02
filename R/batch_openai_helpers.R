@@ -1,5 +1,3 @@
-.ovc_or <- function(x, y) if (is.null(x)) y else x
-
 .ovc_openai_custom_id <- function(id, text_hash) {
   key <- paste0(as.character(id), "::", as.character(text_hash))
   hash <- vapply(
@@ -79,9 +77,9 @@
       created_at = as.character(Sys.time(), tz = "UTC"),
       updated_at = as.character(Sys.time(), tz = "UTC"),
       backend = list(
-        base_url = .ovc_or(backend$base_url, "https://api.openai.com/v1"),
-        timeout = .ovc_or(backend$timeout, 60),
-        retries = .ovc_or(backend$retries, 3)
+        base_url = backend$base_url %||% "https://api.openai.com/v1",
+        timeout = backend$timeout %||% 60,
+        retries = backend$retries %||% 3
       ),
       jobs = list()
     ))
@@ -110,7 +108,7 @@
 
 .ovc_openai_state_next_batch_index <- function(state) {
   if (!length(state$jobs)) return(1L)
-  idx <- vapply(state$jobs, function(j) as.integer(.ovc_or(j$batch_index, NA_integer_)), integer(1))
+  idx <- vapply(state$jobs, function(j) as.integer(j$batch_index %||% NA_integer_), integer(1))
   idx <- idx[is.finite(idx)]
   if (!length(idx)) return(1L)
   as.integer(max(idx) + 1L)
@@ -120,8 +118,8 @@
   ids <- character()
   if (!length(state$jobs)) return(ids)
   for (job in state$jobs) {
-    if (nzchar(.ovc_or(job$ingested_at, ""))) next
-    mf <- .ovc_or(job$manifest_parquet, "")
+    if (nzchar(job$ingested_at %||% "")) next
+    mf <- job$manifest_parquet %||% ""
     if (!nzchar(mf) || !file.exists(mf)) next
     m <- arrow::read_parquet(mf)
     if ("custom_id" %in% names(m)) ids <- c(ids, as.character(m$custom_id))
@@ -134,9 +132,9 @@
 }
 
 .ovc_openai_job_update_from_remote <- function(job, remote) {
-  job$status <- as.character(.ovc_or(remote$status, job$status))
-  job$output_file_id <- as.character(.ovc_or(remote$output_file_id, .ovc_or(job$output_file_id, "")))
-  job$error_file_id <- as.character(.ovc_or(remote$error_file_id, .ovc_or(job$error_file_id, "")))
+  job$status <- as.character(remote$status %||% job$status)
+  job$output_file_id <- as.character(remote$output_file_id %||% job$output_file_id %||% "")
+  job$error_file_id <- as.character(remote$error_file_id %||% job$error_file_id %||% "")
   if (!is.null(remote$errors) && length(remote$errors)) {
     job$error_message <- as.character(jsonlite::toJSON(remote$errors, auto_unbox = TRUE))
   }
@@ -328,7 +326,7 @@
   emb <- list()
   for (ln in lines) {
     obj <- jsonlite::fromJSON(ln, simplifyVector = FALSE)
-    cid <- as.character(.ovc_or(obj$custom_id, ""))
+    cid <- as.character(obj$custom_id %||% "")
     if (!nzchar(cid)) next
 
     vec <- NULL
@@ -388,14 +386,14 @@
   if (!length(state$jobs)) return(data.frame())
   rows <- lapply(state$jobs, function(j) {
     data.frame(
-      batch_index = as.integer(.ovc_or(j$batch_index, NA_integer_)),
-      job_id = as.character(.ovc_or(j$job_id, "")),
-      status = as.character(.ovc_or(j$status, "")),
-      submitted_at = as.character(.ovc_or(j$submitted_at, "")),
-      downloaded_at = as.character(.ovc_or(j$downloaded_at, "")),
-      ingested_at = as.character(.ovc_or(j$ingested_at, "")),
-      row_count_submitted = as.integer(.ovc_or(j$row_count_submitted, 0L)),
-      row_count_downloaded = as.integer(.ovc_or(j$row_count_downloaded, 0L)),
+      batch_index = as.integer(j$batch_index %||% NA_integer_),
+      job_id = as.character(j$job_id %||% ""),
+      status = as.character(j$status %||% ""),
+      submitted_at = as.character(j$submitted_at %||% ""),
+      downloaded_at = as.character(j$downloaded_at %||% ""),
+      ingested_at = as.character(j$ingested_at %||% ""),
+      row_count_submitted = as.integer(j$row_count_submitted %||% 0L),
+      row_count_downloaded = as.integer(j$row_count_downloaded %||% 0L),
       stringsAsFactors = FALSE
     )
   })

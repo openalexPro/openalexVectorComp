@@ -47,8 +47,6 @@ embed_corpus <- function(
   dry_run = FALSE,
   verbose = TRUE
 ) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
-
   if (is.null(project_dir) || !nzchar(project_dir)) {
     stop("Parameter `project_dir` must be a non-empty directory path.")
   }

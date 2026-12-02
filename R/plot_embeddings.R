@@ -136,7 +136,6 @@ plot_embeddings_umap <- function(
 
   # Optional sampling
   if (!is.null(sample_n) && is.finite(sample_n) && sample_n < nrow(df)) {
-    `%||%` <- function(x, y) if (is.null(x)) y else x
     set.seed(seed %||% 1)
     idx <- sample.int(nrow(df), sample_n)
     df <- df[idx, , drop = FALSE]

@@ -28,15 +28,15 @@ batch_status_openai <- function(
   if (isTRUE(refresh_remote) && length(state$jobs)) {
     backend <- backend_config(
       provider = "openai",
-      base_url = .ovc_or(state$backend$base_url, NULL),
-      model = .ovc_or(state$model_id, NULL),
-      timeout = .ovc_or(state$backend$timeout, 60),
-      retries = .ovc_or(state$backend$retries, 3)
+      base_url = state$backend$base_url %||% NULL,
+      model = state$model_id %||% NULL,
+      timeout = state$backend$timeout %||% 60,
+      retries = state$backend$retries %||% 3
     )
 
     for (i in seq_along(state$jobs)) {
       job <- state$jobs[[i]]
-      if (!nzchar(.ovc_or(job$ingested_at, "")) && !.ovc_openai_is_terminal(.ovc_or(job$status, ""))) {
+      if (!nzchar(job$ingested_at %||% "") && !.ovc_openai_is_terminal(job$status %||% "")) {
         remote <- .openai_batch_get(backend, job$job_id)
         state$jobs[[i]] <- .ovc_openai_job_update_from_remote(job, remote)
       }

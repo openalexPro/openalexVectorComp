@@ -7,7 +7,7 @@
     provider = "openai",
     model_id = backend$model,
     dim = NA_integer_,
-    max_batch_size = as.integer(.embedding_or(backend$max_batch_size, 2048L)),
+    max_batch_size = as.integer(backend$max_batch_size %||% 2048L),
     raw = list(embed_url = embed_url)
   )
 }
@@ -15,7 +15,7 @@
 .embedding_embed_texts_openai <- function(texts, backend) {
   info <- .embedding_info_openai(backend)
   embed_url <- info$raw$embed_url
-  max_batch <- as.integer(.embedding_or(backend$max_batch_size, 512L))
+  max_batch <- as.integer(backend$max_batch_size %||% 512L)
   starts <- .embedding_batch_starts(length(texts), max_batch)
   emb_list <- vector("list", length(starts))
 
@@ -29,7 +29,7 @@
       function() {
         .embedding_request_base(embed_url, backend) |>
           httr2::req_body_json(list(
-            model = .embedding_or(backend$model, "text-embedding-3-small"),
+            model = backend$model %||% "text-embedding-3-small",
             input = as.list(batch)
           )) |>
           httr2::req_perform() |>

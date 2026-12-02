@@ -173,7 +173,6 @@ backend_embed_texts <- function(
 #'   [backend_config()].
 #' @export
 backend_read <- function(fn = "embed_model.yaml") {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
   meta <- yaml::read_yaml(fn)
   if (!is.list(meta)) {
     stop("`fn` does not contain a valid YAML object.")
@@ -305,4 +304,3 @@ backend_save <- function(
   seq.int(1L, n, by = by)
 }
 
-.embedding_or <- function(x, y) if (is.null(x)) y else x

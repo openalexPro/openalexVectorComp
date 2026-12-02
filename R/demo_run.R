@@ -35,8 +35,6 @@ run_demo_openalex <- function(
   quarto_file = "openalex_demo_analysis.qmd",
   verbose = TRUE
 ) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
-
   if (
     !is.character(demo_dir) ||
       length(demo_dir) != 1 ||

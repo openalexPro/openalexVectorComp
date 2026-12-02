@@ -63,7 +63,7 @@ batch_submit_openai <- function(
   max_job_bytes <- as.numeric(max_job_bytes)
 
   info <- backend_info(backend)
-  model_id <- .ovc_or(info$model_id, backend$model)
+  model_id <- info$model_id %||% backend$model
   model_part <- gsub("/", "_", model_id, fixed = TRUE)
   label_part <- gsub("/", "_", label, fixed = TRUE)
 
@@ -90,7 +90,7 @@ batch_submit_openai <- function(
 
   backend_meta <- backend
   backend_meta$model <- model_id
-  backend_meta$max_batch_size <- .ovc_or(info$max_batch_size, backend$max_batch_size)
+  backend_meta$max_batch_size <- info$max_batch_size %||% backend$max_batch_size
   meta_path <- file.path(model_dir, "embed_model.yaml")
   backend_save(backend = backend_meta, fn = meta_path)
   meta <- yaml::read_yaml(meta_path)
@@ -193,10 +193,10 @@ batch_submit_openai <- function(
       job_id = as.character(batch$id),
       batch_index = as.integer(batch_index),
       submitted_at = as.character(Sys.time(), tz = "UTC"),
-      status = as.character(.ovc_or(batch$status, "submitted")),
+      status = as.character(batch$status %||% "submitted"),
       input_file_id = as.character(file_id),
-      output_file_id = as.character(.ovc_or(batch$output_file_id, "")),
-      error_file_id = as.character(.ovc_or(batch$error_file_id, "")),
+      output_file_id = as.character(batch$output_file_id %||% ""),
+      error_file_id = as.character(batch$error_file_id %||% ""),
       local_input_jsonl = req_path_abs,
       local_output_jsonl = "",
       manifest_parquet = manifest_path_abs,
@@ -223,7 +223,7 @@ batch_submit_openai <- function(
     label = label,
     submitted_jobs = submitted_jobs,
     submitted_rows = submitted_rows,
-    skipped_rows = as.integer(.ovc_or(attr(prepared, "skipped_rows"), 0L))
+    skipped_rows = as.integer(attr(prepared, "skipped_rows") %||% 0L)
   ))
 }
 

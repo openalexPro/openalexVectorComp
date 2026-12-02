@@ -12,7 +12,7 @@
     provider = "hf",
     model_id = backend$model,
     dim = NA_integer_,
-    max_batch_size = as.integer(.embedding_or(backend$max_batch_size, 128L)),
+    max_batch_size = as.integer(backend$max_batch_size %||% 128L),
     raw = list(embed_url = embed_url)
   )
 }
@@ -20,7 +20,7 @@
 .embedding_embed_texts_hf <- function(texts, backend) {
   info <- .embedding_info_hf(backend)
   embed_url <- info$raw$embed_url
-  max_batch <- as.integer(.embedding_or(backend$max_batch_size, info$max_batch_size))
+  max_batch <- as.integer(backend$max_batch_size %||% info$max_batch_size)
   starts <- .embedding_batch_starts(length(texts), max_batch)
   emb_list <- vector("list", length(starts))
 

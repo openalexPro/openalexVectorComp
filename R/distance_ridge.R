@@ -26,8 +26,6 @@ distance_ridge <- function(
   regularization = 1e-6,
   verbose = TRUE
 ) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
-
   if (!is.character(reference_label) || length(reference_label) != 1 || !nzchar(trimws(reference_label))) {
     stop("`reference_label` must be a non-empty character string.")
   }

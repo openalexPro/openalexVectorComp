@@ -41,7 +41,7 @@
     if (status >= 400L) {
       msg <- ""
       if (!inherits(body, "try-error") && is.list(body)) {
-        msg <- .ovc_or(body$error$message, "")
+        msg <- body$error$message %||% ""
       }
       if (!nzchar(msg)) {
         msg <- try(httr2::resp_body_string(resp), silent = TRUE)

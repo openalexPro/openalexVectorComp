@@ -33,7 +33,7 @@ batch_collect_openai <- function(
   on.exit(unlink(state_lock), add = TRUE)
 
   state <- .ovc_openai_state_read(state_file)
-  model_id <- .ovc_or(state$model_id, backend$model)
+  model_id <- state$model_id %||% backend$model
   if (is.null(model_id) || !nzchar(model_id)) {
     stop("Could not determine model id from state/backend.")
   }
@@ -54,7 +54,7 @@ batch_collect_openai <- function(
 
   for (i in seq_along(state$jobs)) {
     job <- state$jobs[[i]]
-    if (nzchar(.ovc_or(job$ingested_at, ""))) {
+    if (nzchar(job$ingested_at %||% "")) {
       next
     }
 
@@ -62,7 +62,7 @@ batch_collect_openai <- function(
     remote <- .openai_batch_get(backend, job$job_id)
     job <- .ovc_openai_job_update_from_remote(job, remote)
 
-    status <- tolower(.ovc_or(job$status, ""))
+    status <- tolower(job$status %||% "")
     if (.ovc_openai_is_terminal(status) && status != "completed") {
       failed_jobs <- failed_jobs + 1L
       state$jobs[[i]] <- job
@@ -76,7 +76,7 @@ batch_collect_openai <- function(
 
     completed_jobs <- completed_jobs + 1L
 
-    output_file_id <- .ovc_or(job$output_file_id, "")
+    output_file_id <- job$output_file_id %||% ""
     if (!nzchar(output_file_id)) {
       job$error_message <- "Completed job has no output_file_id."
       state$jobs[[i]] <- job
