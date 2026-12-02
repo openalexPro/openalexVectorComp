@@ -2,6 +2,9 @@
 
 ## development version
 
+- Agent skill `openalex-vectorcomp` in `inst/skills` (STANDARD P11,
+  openalexPro/openalexPro_Ecosystem#7); install it with
+  `openalexEcosystemCore::skill_install(which = "packages")`.
 - Requires R >= 4.5, the ecosystem minimum (openalexPro/openalexPro_Ecosystem#8).
 - Breaking: the bearer token for the embedding backends now comes from
   openalexEcosystemCore: the `api_key` setting holds the name of the keyring
