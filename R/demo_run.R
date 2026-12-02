@@ -146,7 +146,7 @@ run_demo_openalex <- function(
   if (isTRUE(render)) {
     provider <- tolower(as.character(backend$provider %||% ""))
     if (provider %in% c("hf", "openai")) {
-      if (is.null(openalexEcosystemCore::eco_key("openalexVectorComp"))) {
+      if (is.null(.ovc_key())) {
         stop(
           "An API key is required for provider `",
           provider,
@@ -162,7 +162,10 @@ run_demo_openalex <- function(
     old_wd <- getwd()
     on.exit(setwd(old_wd), add = TRUE)
     setwd(demo_dir)
-    quarto::quarto_render(input = quarto_file)
+    # A key given to this call reaches the render as a parameter (see the
+    # template's api-key chunk); otherwise the render reads the keyring itself.
+    params <- if (!is.null(.ovc_state$api_key)) list(api_key = .ovc_state$api_key)
+    quarto::quarto_render(input = quarto_file, execute_params = params)
 
     rendered <- TRUE
   }

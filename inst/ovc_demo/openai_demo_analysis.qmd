@@ -41,11 +41,22 @@ format:
           vertical-align: top;
         }
         </style>
+params:
+  api_key: ""
 execute:
   echo: true
   warning: true
   message: true
 ---
+
+```{r api-key, include=FALSE}
+# A key given to run_demo_openai() for this render only (else: the keyring)
+if (nzchar(params$api_key)) {
+  key_state <- getFromNamespace(".ovc_state", "openalexVectorComp")
+  key_state$api_key <- params$api_key
+}
+```
+
 
 This OpenAI demo shows both embedding paths:
 

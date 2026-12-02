@@ -273,18 +273,13 @@ backend_save <- function(
 .embedding_request_base <- function(url, backend) {
   req <- httr2::request(url) |>
     httr2::req_method("POST")
-  token <- openalexEcosystemCore::eco_key("openalexVectorComp")
+  token <- .ovc_key()
   if (!is.null(token)) {
     req <- httr2::req_headers(req, Authorization = paste("Bearer", token))
   }
   req
 }
 
-# Make eco_key("openalexVectorComp") return `key` (`NULL`: no key) until the
-# frame `env` exits, in this session and in child R sessions such as a Quarto
-# render: keyring's env backend, with the key in a variable named like the entry.
-# ponytail: a `keyring_backend` option set by the user beats R_KEYRING_BACKEND;
-# the key then comes from that backend instead.
 .no_key_hint <- function() {
   paste0(
     "Add it with keyring::key_set(\"API_embedding\"), or name another keyring ",
@@ -292,21 +287,21 @@ backend_save <- function(
   )
 }
 
+.ovc_state <- new.env(parent = emptyenv())
+
+# The API key: one given to the current call (.local_api_key()), else the key in
+# the keyring entry named by the `api_key` setting. "" means: no key.
+.ovc_key <- function() {
+  k <- .ovc_state$api_key
+  if (!is.null(k)) return(if (nzchar(k)) k)
+  openalexEcosystemCore::eco_key("openalexVectorComp")
+}
+
+# Use `key` (`NULL`: no key) until the frame `env` exits.
 .local_api_key <- function(key, env = parent.frame()) {
-  entry <- openalexEcosystemCore::eco_get("openalexVectorComp", "api_key")
-  if (!nzchar(entry)) {
-    return(invisible())
-  }
-  vars <- c("R_KEYRING_BACKEND", entry)
-  old <- Sys.getenv(vars, unset = NA, names = TRUE)
-  restore <- function() {
-    for (v in vars) {
-      if (is.na(old[[v]])) Sys.unsetenv(v) else do.call(Sys.setenv, stats::setNames(list(old[[v]]), v))
-    }
-  }
-  do.call(base::on.exit, list(as.call(list(restore)), add = TRUE, after = FALSE), envir = env)
-  Sys.setenv(R_KEYRING_BACKEND = "env")
-  if (is.null(key)) Sys.unsetenv(entry) else do.call(Sys.setenv, stats::setNames(list(key), entry))
+  old <- .ovc_state$api_key
+  do.call(base::on.exit, list(bquote(.ovc_state$api_key <- .(old)), add = TRUE, after = FALSE), envir = env)
+  .ovc_state$api_key <- key %||% ""
   invisible()
 }
 
