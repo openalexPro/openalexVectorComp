@@ -61,7 +61,7 @@ flowchart TD
   use another entry:
   `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")`).
 - Backend is configured with `provider = "openai"`.
-- Corpus exists under `project_dir/<corpus_name>` with columns:
+- Corpus exists under `project_folder/<corpus_name>` with columns:
   - `id`, `title`, `abstract`
 
 ```{r}
@@ -82,7 +82,7 @@ performs preflight checks, auto-splits by limits, then submits jobs.
 
 ```{r}
 submit_info <- batch_submit_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   corpus_name = "corpus",
   label = "corpus",
@@ -109,9 +109,9 @@ Before any remote submission:
 ## Where state is written
 
 - State file:
-  - `project_dir/openai_batch_state_label=<label>.json`
+  - `project_folder/openai_batch_state_label=<label>.json`
 - Local batch artifacts:
-  - `project_dir/openai_batch/model_id=<...>/label=<...>/batch=<n>/`
+  - `project_folder/openai_batch/model_id=<...>/label=<...>/batch=<n>/`
     - `requests.jsonl`
     - `manifest.parquet`
 
@@ -121,7 +121,7 @@ Use `batch_status_openai()` to inspect queued jobs.
 
 ```{r}
 status_df <- batch_status_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   label = "corpus",
   refresh_remote = TRUE
 )
@@ -150,7 +150,7 @@ joins by `custom_id`, validates mapping, and writes canonical embeddings parquet
 
 ```{r}
 collect_info <- batch_collect_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   label = "corpus",
   verbose = TRUE
@@ -167,7 +167,7 @@ message. You can run collect repeatedly (for example from cron).
 Collected outputs are written to the same embedding contract used by serial
 embedding:
 
-- `project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/embeddings-*.parquet`
+- `project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/embeddings-*.parquet`
 
 Core columns include:
 

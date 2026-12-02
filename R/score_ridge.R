@@ -6,7 +6,7 @@
 #'
 #' @param distance_parquet Path to a Parquet dataset (file or directory) with
 #'   at least columns `id` and `area_distance`.
-#' @param output_dir Optional output directory. If `NULL`, defaults to replacing
+#' @param output Optional output directory. If `NULL`, defaults to replacing
 #'   `"distance_ridge"` with `"score_ridge"` in `distance_parquet`.
 #' @param alpha Positive numeric scaling factor in
 #'   `exp(-alpha * area_distance)`. Default `0.5` reproduces previous behavior.
@@ -16,7 +16,7 @@
 #' @export
 score_ridge <- function(
   distance_parquet,
-  output_dir = NULL,
+  output = NULL,
   alpha = 0.5,
   verbose = TRUE
 ) {
@@ -29,19 +29,19 @@ score_ridge <- function(
 
   distance_parquet <- normalizePath(distance_parquet, mustWork = TRUE)
 
-  if (is.null(output_dir)) {
+  if (is.null(output)) {
     if (grepl("distance_ridge", distance_parquet, fixed = TRUE)) {
-      output_dir <- sub("distance_ridge", "score_ridge", distance_parquet, fixed = TRUE)
+      output <- sub("distance_ridge", "score_ridge", distance_parquet, fixed = TRUE)
     } else {
-      output_dir <- file.path(dirname(distance_parquet), "score_ridge")
+      output <- file.path(dirname(distance_parquet), "score_ridge")
     }
   }
-  output_dir <- normalizePath(output_dir, mustWork = FALSE)
+  output <- normalizePath(output, mustWork = FALSE)
 
-  if (dir.exists(output_dir)) {
-    unlink(output_dir, recursive = TRUE)
+  if (dir.exists(output)) {
+    unlink(output, recursive = TRUE)
   }
-  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(output, recursive = TRUE, showWarnings = FALSE)
 
   ds <- arrow::open_dataset(
     distance_parquet,
@@ -82,7 +82,7 @@ score_ridge <- function(
 
     idx <- idx + 1L
     batch_id <- if ("batch" %in% names(df)) as.character(df$batch[[1]]) else as.character(idx)
-    shard_dir <- file.path(output_dir, sprintf("batch=%s", batch_id))
+    shard_dir <- file.path(output, sprintf("batch=%s", batch_id))
     if (!dir.exists(shard_dir)) dir.create(shard_dir, recursive = TRUE)
     arrow::write_parquet(out_df, file.path(shard_dir, sprintf("ridge-score-%05d.parquet", idx)))
     n_scored <- n_scored + nrow(out_df)
@@ -95,8 +95,8 @@ score_ridge <- function(
     cli::cli_alert_success(sprintf(
       "Done! Wrote ridge scores for %d rows to %s.",
       n_scored,
-      output_dir
+      output
     ))
   }
-  invisible(output_dir)
+  invisible(output)
 }

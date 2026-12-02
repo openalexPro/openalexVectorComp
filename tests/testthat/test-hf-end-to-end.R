@@ -17,9 +17,9 @@ testthat::test_that("HF embed_texts returns a numeric matrix", {
 testthat::test_that("HF pipeline covers corpus embed, distance scoring, and calibration", {
   ovc_skip_if_no_hf()
 
-  project_dir <- tempfile("ovc_hf_pipeline_")
-  dir.create(project_dir, recursive = TRUE, showWarnings = FALSE)
-  corpus_dir <- file.path(project_dir, "corpus")
+  project_folder <- tempfile("ovc_hf_pipeline_")
+  dir.create(project_folder, recursive = TRUE, showWarnings = FALSE)
+  corpus_dir <- file.path(project_folder, "corpus")
   dir.create(corpus_dir, recursive = TRUE, showWarnings = FALSE)
 
   corpus <- data.frame(
@@ -50,18 +50,18 @@ testthat::test_that("HF pipeline covers corpus embed, distance scoring, and cali
 
   backend <- ovc_hf_backend(max_batch_size = 4L)
   model_dir <- embed_corpus(
-    project_dir = project_dir,
+    project_folder = project_folder,
     backend = backend,
     batch_size = 3,
-    delete_existing = TRUE,
+    overwrite = TRUE,
     label = "corpus",
     verbose = FALSE
   )
   embed_corpus(
-    project_dir = project_dir,
+    project_folder = project_folder,
     backend = backend,
     batch_size = 3,
-    delete_existing = FALSE,
+    overwrite = FALSE,
     label = "reference",
     verbose = FALSE
   )
@@ -77,7 +77,7 @@ testthat::test_that("HF pipeline covers corpus embed, distance scoring, and cali
   testthat::expect_equal(sort(unique(emb_ids$id)), sort(corpus$id))
 
   out_proto <- distance_reference_cosine(
-    project_dir = project_dir,
+    project_folder = project_folder,
     embeddings_dir = basename(model_dir),
     corpus_label = "corpus",
     reference_label = "reference",
@@ -93,7 +93,7 @@ testthat::test_that("HF pipeline covers corpus embed, distance scoring, and cali
   testthat::expect_equal(nrow(proto), nrow(corpus) + 1L)
 
   out_ridge <- distance_ridge(
-    project_dir = project_dir,
+    project_folder = project_folder,
     reference_label = "reference",
     corpus_label = "corpus",
     batch_size = 3,
@@ -117,7 +117,7 @@ testthat::test_that("HF pipeline covers corpus embed, distance scoring, and cali
   )
   testthat::expect_true("relevance_score" %in% names(score_ds))
 
-  labels_dir <- file.path(project_dir, "labels_parquet")
+  labels_dir <- file.path(project_folder, "labels_parquet")
   dir.create(labels_dir, recursive = TRUE, showWarnings = FALSE)
   labels_df <- data.frame(
     id = c("W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"),

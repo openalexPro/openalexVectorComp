@@ -6,7 +6,7 @@
 \usage{
 score_reference_cosine(
   distance_parquet,
-  output_dir = NULL,
+  output = NULL,
   method = c("linear", "exponential"),
   alpha = 1,
   verbose = TRUE
@@ -16,7 +16,7 @@ score_reference_cosine(
 \item{distance_parquet}{Path to a Parquet dataset (file or directory) with
 first column \code{id} and one or more numeric distance columns.}
 
-\item{output_dir}{Optional output directory. If \code{NULL}, defaults to replacing
+\item{output}{Optional output directory. If \code{NULL}, defaults to replacing
 \code{"distance_reference_cosine"} with \code{"score_reference_cosine"} in
 \code{distance_parquet}.}
 

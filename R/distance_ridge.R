@@ -3,22 +3,22 @@
 #' Fits (or loads) a reference-area model from `reference_label` embeddings and
 #' computes squared Mahalanobis distance for rows in `corpus_label`.
 #'
-#' @param project_dir Project root containing `embeddings/`.
+#' @param project_folder Project root containing `embeddings/`.
 #' @param reference_label Label partition used to fit the reference area.
 #'   Defaults to `"reference"`.
 #' @param corpus_label Label partition to score. Defaults to `"corpus"`.
 #' @param fit_path Optional path to an existing reference-area fit (`.rds`). If
-#'   `NULL`, a new fit is created at `project_dir/ridge_fit.rds`.
+#'   `NULL`, a new fit is created at `project_folder/ridge_fit.rds`.
 #' @param batch_size Approximate number of rows per Arrow scan batch.
 #' @param regularization Diagonal covariance regularization added before
 #'   inversion.
 #' @param verbose Logical; print progress messages.
 #'
 #' @return Invisibly the model output directory under
-#'   `project_dir/distance_ridge/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
+#'   `project_folder/distance_ridge/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
 #' @export
 distance_ridge <- function(
-  project_dir,
+  project_folder,
   reference_label = "reference",
   corpus_label = "corpus",
   fit_path = NULL,
@@ -39,7 +39,7 @@ distance_ridge <- function(
   reference_label <- trimws(reference_label)
   corpus_label <- trimws(corpus_label)
 
-  embeddings <- normalizePath(file.path(project_dir, "embeddings"), mustWork = TRUE)
+  embeddings <- normalizePath(file.path(project_folder, "embeddings"), mustWork = TRUE)
 
   # Resolve embeddings model directory (model_id=...)
   emb_path <- embeddings
@@ -76,7 +76,7 @@ distance_ridge <- function(
   vcols <- vcols[order(as.integer(sub("^V", "", vcols)))]
 
   # Output preparation -----------------------------------------------------
-  task_root <- file.path(project_dir, "distance_ridge")
+  task_root <- file.path(project_folder, "distance_ridge")
   if (!dir.exists(task_root)) {
     dir.create(task_root, recursive = TRUE)
   }
@@ -128,7 +128,7 @@ distance_ridge <- function(
     }
   }
 
-  project_root <- normalizePath(project_dir, mustWork = FALSE)
+  project_root <- normalizePath(project_folder, mustWork = FALSE)
   ridge_fit_path <- fit_path %||% file.path(project_root, "ridge_fit.rds")
 
   fit <- if (is.null(fit_path)) {

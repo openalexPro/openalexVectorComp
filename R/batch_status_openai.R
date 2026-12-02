@@ -1,6 +1,6 @@
 #' Inspect OpenAI batch state for a label
 #'
-#' @param project_dir Project root directory.
+#' @param project_folder Project root directory.
 #' @param label Embedding label.
 #' @param refresh_remote Logical; if `TRUE`, refresh non-terminal job statuses
 #'   from OpenAI before returning.
@@ -8,7 +8,7 @@
 #' @return A data frame with one row per tracked job.
 #' @export
 batch_status_openai <- function(
-  project_dir,
+  project_folder,
   label = "corpus",
   refresh_remote = TRUE
 ) {
@@ -18,7 +18,7 @@ batch_status_openai <- function(
     stop("`refresh_remote` must be TRUE or FALSE.")
   }
 
-  state_file <- .ovc_openai_state_file(project_dir, label)
+  state_file <- .ovc_openai_state_file(project_folder, label)
   if (!file.exists(state_file)) {
     return(data.frame())
   }
@@ -49,7 +49,7 @@ batch_status_openai <- function(
 
 #' Collect completed OpenAI batch embedding jobs
 #'
-#' @param project_dir Project root directory.
+#' @param project_folder Project root directory.
 #' @param backend Backend configuration from [backend_config()]. Must
 #'   use `provider = "openai"`.
 #' @param label Embedding label partition to collect into.

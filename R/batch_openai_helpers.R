@@ -8,7 +8,7 @@
   paste0("cid_", hash)
 }
 .ovc_validate_openai_batch_inputs <- function(
-  project_dir,
+  project_folder,
   backend,
   corpus_name,
   label,
@@ -20,8 +20,8 @@
   max_job_bytes,
   completion_window
 ) {
-  if (!is.character(project_dir) || length(project_dir) != 1 || !nzchar(trimws(project_dir))) {
-    stop("`project_dir` must be a non-empty character string.")
+  if (!is.character(project_folder) || length(project_folder) != 1 || !nzchar(trimws(project_folder))) {
+    stop("`project_folder` must be a non-empty character string.")
   }
   if (!is.list(backend) || is.null(backend$provider) || backend$provider != "openai") {
     stop("`backend` must be an OpenAI backend configuration.")
@@ -61,9 +61,9 @@
   }
 }
 
-.ovc_openai_state_file <- function(project_dir, label) {
+.ovc_openai_state_file <- function(project_folder, label) {
   label_part <- gsub("/", "_", trimws(as.character(label)), fixed = TRUE)
-  file.path(project_dir, paste0("openai_batch_state_label=", label_part, ".json"))
+  file.path(project_folder, paste0("openai_batch_state_label=", label_part, ".json"))
 }
 
 .ovc_openai_state_read <- function(state_file, model_id = NULL, backend = NULL, label = NULL, corpus_name = NULL) {

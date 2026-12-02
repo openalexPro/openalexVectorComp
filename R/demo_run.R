@@ -243,7 +243,7 @@ run_demo_openai <- function(
 
   status_cmd <- paste0(
     "openalexVectorComp::batch_status_openai(\n",
-    "  project_dir = \"", out$project_dir, "\",\n",
+    "  project_folder = \"", out$project_dir, "\",\n",
     "  label = \"corpus_batch\",\n",
     "  refresh_remote = TRUE\n",
     ")"
@@ -343,7 +343,7 @@ demo_finalize_openai_batch <- function(
   model_id_dir <- if (length(model_dirs) == 1L) model_dirs[[1]] else ""
 
   status_df <- batch_status_openai(
-    project_dir = project_dir,
+    project_folder = project_dir,
     label = label,
     refresh_remote = refresh_remote
   )
@@ -359,7 +359,7 @@ demo_finalize_openai_batch <- function(
   )
   if (file.exists(state_file)) {
     collect_info <- batch_collect_openai(
-      project_dir = project_dir,
+      project_folder = project_dir,
       backend = backend,
       label = label,
       verbose = verbose

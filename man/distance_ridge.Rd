@@ -5,7 +5,7 @@
 \title{Compute corpus distance to a reference embedding area}
 \usage{
 distance_ridge(
-  project_dir,
+  project_folder,
   reference_label = "reference",
   corpus_label = "corpus",
   fit_path = NULL,
@@ -15,7 +15,7 @@ distance_ridge(
 )
 }
 \arguments{
-\item{project_dir}{Project root containing \verb{embeddings/}.}
+\item{project_folder}{Project root containing \verb{embeddings/}.}
 
 \item{reference_label}{Label partition used to fit the reference area.
 Defaults to \code{"reference"}.}
@@ -23,7 +23,7 @@ Defaults to \code{"reference"}.}
 \item{corpus_label}{Label partition to score. Defaults to \code{"corpus"}.}
 
 \item{fit_path}{Optional path to an existing reference-area fit (\code{.rds}). If
-\code{NULL}, a new fit is created at \code{project_dir/ridge_fit.rds}.}
+\code{NULL}, a new fit is created at \code{project_folder/ridge_fit.rds}.}
 
 \item{batch_size}{Approximate number of rows per Arrow scan batch.}
 
@@ -34,7 +34,7 @@ inversion.}
 }
 \value{
 Invisibly the model output directory under
-\verb{project_dir/distance_ridge/model_id=<...>/corpus_label=<...>/reference_label=<...>/}.
+\verb{project_folder/distance_ridge/model_id=<...>/corpus_label=<...>/reference_label=<...>/}.
 }
 \description{
 Fits (or loads) a reference-area model from \code{reference_label} embeddings and

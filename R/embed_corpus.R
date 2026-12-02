@@ -4,14 +4,14 @@
 #' record batches, builds canonical text from `title` + `abstract`, calls the
 #' configured embedding backend, and writes Parquet batch files.
 #'
-#' @param project_dir Project root directory. Must contain
-#'   `project_dir/<corpus_name>` with columns `id`, `title`, `abstract`.
+#' @param project_folder Project root directory. Must contain
+#'   `project_folder/<corpus_name>` with columns `id`, `title`, `abstract`.
 #' @param backend Backend configuration created with
 #'   [backend_config()].
-#' @param corpus_name Folder name under `project_dir` containing the corpus
+#' @param corpus_name Folder name under `project_folder` containing the corpus
 #'   parquet dataset. Defaults to `"corpus"`.
 #' @param batch_size Number of corpus rows per Arrow scan batch.
-#' @param delete_existing If `TRUE`, old embeddings for the target model are
+#' @param overwrite If `TRUE`, old embeddings for the target model are
 #'   deleted before processing. If `FALSE`, unchanged rows are skipped using
 #'   `id + text_hash`.
 #' @param text_preprocessor Function that prepares embedding text from a batch
@@ -23,23 +23,23 @@
 #'   text in output Parquet files as column `text`. If `FALSE`, only `text_hash`
 #'   is stored.
 #' @param label Partition label written under
-#'   `project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/`.
+#'   `project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/`.
 #'   Defaults to `corpus_name`.
 #' @param dry_run Logical; if `TRUE`, run preprocessing and unchanged-row
 #'   filtering without requesting embeddings or writing output files. In this
 #'   mode, a Parquet preview file is written to
-#'   `project_dir/<corpus_name>_dryrun.parquet`.
+#'   `project_folder/<corpus_name>_dryrun.parquet`.
 #' @param verbose Logical; print progress and summary messages.
 #'
 #' @return Invisibly the model-specific embeddings directory under
-#'   `project_dir/embeddings/model_id=<...>/`.
+#'   `project_folder/embeddings/model_id=<...>/`.
 #' @export
 embed_corpus <- function(
-  project_dir = NULL,
+  project_folder = NULL,
   backend = backend_config(),
   corpus_name = "corpus",
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   text_preprocessor = clean_abstract_for_embedding,
   cleaner_args = list(),
   save_text = TRUE,
@@ -47,8 +47,8 @@ embed_corpus <- function(
   dry_run = FALSE,
   verbose = TRUE
 ) {
-  if (is.null(project_dir) || !nzchar(project_dir)) {
-    stop("Parameter `project_dir` must be a non-empty directory path.")
+  if (is.null(project_folder) || !nzchar(project_folder)) {
+    stop("Parameter `project_folder` must be a non-empty directory path.")
   }
   if (!is.numeric(batch_size) || length(batch_size) != 1 || batch_size <= 0) {
     stop("`batch_size` must be a positive number.")
@@ -78,7 +78,7 @@ embed_corpus <- function(
   corpus_name <- trimws(corpus_name)
   label <- trimws(label)
 
-  corpus <- normalizePath(file.path(project_dir, corpus_name), mustWork = TRUE)
+  corpus <- normalizePath(file.path(project_folder, corpus_name), mustWork = TRUE)
   ds <- arrow::open_dataset(corpus)
   req_cols <- c("id", "title", "abstract")
   missing <- setdiff(req_cols, names(ds))
@@ -87,7 +87,7 @@ embed_corpus <- function(
   }
   ds <- ds |> dplyr::select(dplyr::all_of(req_cols))
 
-  emb_root <- file.path(project_dir, "embeddings")
+  emb_root <- file.path(project_folder, "embeddings")
   if (!isTRUE(dry_run) && !dir.exists(emb_root)) {
     dir.create(emb_root, recursive = TRUE)
   }
@@ -103,7 +103,7 @@ embed_corpus <- function(
   label_dir <- file.path(model_dir, paste0("label=", label_part))
 
   if (!isTRUE(dry_run)) {
-    if (dir.exists(label_dir) && isTRUE(delete_existing)) {
+    if (dir.exists(label_dir) && isTRUE(overwrite)) {
       unlink(label_dir, recursive = TRUE)
     }
     if (!dir.exists(model_dir)) {
@@ -175,7 +175,7 @@ embed_corpus <- function(
   }
 
   existing_hash <- stats::setNames(character(), character())
-  if (!delete_existing) {
+  if (!overwrite) {
     existing_hash <- .ovc_load_existing_hash(model_dir = model_dir, label_part = label_part)
     # Append new shards after existing ones instead of overwriting batch=1..n.
     shard_idx <- shard_offset <- .ovc_next_embed_batch_index(label_dir) - 1L
@@ -242,7 +242,7 @@ embed_corpus <- function(
     list(cleaned_title = cleaned_title, cleaned_abstract = cleaned_abstract)
   }
 
-  dry_run_file <- file.path(project_dir, paste0(corpus_name, "_dryrun.parquet"))
+  dry_run_file <- file.path(project_folder, paste0(corpus_name, "_dryrun.parquet"))
   dry_run_preview <- list()
   if (isTRUE(dry_run) && file.exists(dry_run_file)) {
     unlink(dry_run_file)
@@ -347,7 +347,7 @@ embed_corpus <- function(
   if (!is.null(progress_id)) {
     cli::cli_progress_done(id = progress_id)
   }
-  if (!delete_existing && shard_idx > shard_offset) {
+  if (!overwrite && shard_idx > shard_offset) {
     .ovc_prune_superseded_rows(label_dir)
   }
   if (isTRUE(dry_run) && length(dry_run_preview)) {

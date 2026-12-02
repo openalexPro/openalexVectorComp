@@ -1,9 +1,9 @@
 make_distance_test_project <- function() {
-  project_dir <- tempfile("ovc_distance_")
-  dir.create(project_dir, recursive = TRUE, showWarnings = FALSE)
+  project_folder <- tempfile("ovc_distance_")
+  dir.create(project_folder, recursive = TRUE, showWarnings = FALSE)
 
   model_part <- "model_id=BAAI_bge-small-en-v1.5"
-  model_dir <- file.path(project_dir, "embeddings", model_part)
+  model_dir <- file.path(project_folder, "embeddings", model_part)
   dir.create(model_dir, recursive = TRUE, showWarnings = FALSE)
 
   n_each <- 40L
@@ -39,8 +39,8 @@ make_distance_test_project <- function() {
 
   reference_ids <- paste0("W", seq_len(n_each))
   corpus_ids <- paste0("W", n_each + seq_len(n_each))
-  reference_csv <- file.path(project_dir, "reference.csv")
-  corpus_csv <- file.path(project_dir, "corpus.csv")
+  reference_csv <- file.path(project_folder, "reference.csv")
+  corpus_csv <- file.path(project_folder, "corpus.csv")
   utils::write.csv(
     data.frame(id = reference_ids, stringsAsFactors = FALSE),
     reference_csv,
@@ -53,7 +53,7 @@ make_distance_test_project <- function() {
   )
 
   list(
-    project_dir = project_dir,
+    project_folder = project_folder,
     model_dir = model_dir,
     model_part = model_part,
     reference_ids = reference_ids,
@@ -83,7 +83,7 @@ testthat::test_that("similarity_cosine and distance_cosine handle vectors and ma
 
 testthat::test_that("fit_ridge returns persisted reference-area fit", {
   p <- make_distance_test_project()
-  out <- file.path(p$project_dir, "ridge_fit_unit.rds")
+  out <- file.path(p$project_folder, "ridge_fit_unit.rds")
 
   returned <- openalexVectorComp::fit_ridge(
     embeddings = p$model_dir,
@@ -105,7 +105,7 @@ testthat::test_that("distance_reference_cosine writes one distance matrix with c
   p <- make_distance_test_project()
 
   out_dir <- openalexVectorComp::distance_reference_cosine(
-    project_dir = p$project_dir,
+    project_folder = p$project_folder,
     embeddings_dir = p$model_part,
     corpus_label = "corpus",
     reference_label = "reference",
@@ -134,7 +134,7 @@ testthat::test_that("distance_reference_cosine validates labels and max_cells gu
 
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
-      project_dir = p$project_dir,
+      project_folder = p$project_folder,
       embeddings_dir = p$model_part,
       corpus_label = "missing",
       reference_label = "reference",
@@ -145,7 +145,7 @@ testthat::test_that("distance_reference_cosine validates labels and max_cells gu
 
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
-      project_dir = p$project_dir,
+      project_folder = p$project_folder,
       embeddings_dir = p$model_part,
       corpus_label = "corpus",
       reference_label = "reference",
@@ -174,7 +174,7 @@ testthat::test_that("distance_reference_cosine errors on duplicate ids within a 
 
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
-      project_dir = td,
+      project_folder = td,
       embeddings_dir = model_part,
       corpus_label = "corpus",
       reference_label = "reference",
@@ -200,7 +200,7 @@ testthat::test_that("distance_reference_cosine validates zero-norm and centroid 
   arrow::write_dataset(emb_zero, path = model_dir, format = "parquet", partitioning = c("label", "batch"))
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
-      project_dir = td_zero,
+      project_folder = td_zero,
       embeddings_dir = model_part,
       corpus_label = "corpus",
       reference_label = "reference",
@@ -223,7 +223,7 @@ testthat::test_that("distance_reference_cosine validates zero-norm and centroid 
   arrow::write_dataset(emb_deg, path = model_dir2, format = "parquet", partitioning = c("label", "batch"))
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
-      project_dir = td_deg,
+      project_folder = td_deg,
       embeddings_dir = model_part,
       corpus_label = "corpus",
       reference_label = "reference",
@@ -237,7 +237,7 @@ testthat::test_that("distance_reference_cosine centroid axis matches manual valu
   p <- make_distance_test_project()
 
   out_dir <- openalexVectorComp::distance_reference_cosine(
-    project_dir = p$project_dir,
+    project_folder = p$project_folder,
     embeddings_dir = p$model_part,
     corpus_label = "corpus",
     reference_label = "reference",
@@ -289,7 +289,7 @@ testthat::test_that("score_reference_cosine preserves shape and applies linear/e
   p <- make_distance_test_project()
 
   dist_dir <- openalexVectorComp::distance_reference_cosine(
-    project_dir = p$project_dir,
+    project_folder = p$project_folder,
     embeddings_dir = p$model_part,
     corpus_label = "corpus",
     reference_label = "reference",
@@ -353,7 +353,7 @@ testthat::test_that("score_reference_cosine validates schema and parameters", {
 
   p <- make_distance_test_project()
   dist_dir <- openalexVectorComp::distance_reference_cosine(
-    project_dir = p$project_dir,
+    project_folder = p$project_folder,
     embeddings_dir = p$model_part,
     verbose = FALSE
   )
@@ -372,7 +372,7 @@ testthat::test_that("distance_ridge creates area_distance and score_ridge create
   p <- make_distance_test_project()
 
   out_dist <- openalexVectorComp::distance_ridge(
-    project_dir = p$project_dir,
+    project_folder = p$project_folder,
     reference_label = "reference",
     corpus_label = "corpus",
     batch_size = 4,

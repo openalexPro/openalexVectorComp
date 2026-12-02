@@ -11,6 +11,13 @@
   variable `OVC_API_TOKEN` is no longer read. `run_demo_openai()`'s `api_key`
   now defaults to that key. openalexVectorComp now imports
   openalexEcosystemCore (openalexPro/openalexPro_Ecosystem#8).
+- **Breaking:** argument names follow STANDARD P10
+  (openalexPro/openalexPro_Ecosystem#8): `batch_collect_openai(project_folder)`,
+  `batch_status_openai(project_folder)`, `distance_reference_cosine(project_folder)`
+  and `distance_ridge(project_folder)` (was `project_dir`);
+  `batch_submit_openai(project_folder, overwrite)` and
+  `embed_corpus(project_folder, overwrite)` (was `project_dir`, `delete_existing`);
+  `score_reference_cosine(output)` and `score_ridge(output)` (was `output_dir`).
 
 ## 0.3.6
 

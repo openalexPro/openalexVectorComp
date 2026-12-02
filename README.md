@@ -118,20 +118,20 @@ backend <- backend_config(
 
 # 1) submit and return immediately
 batch_submit_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   label = "corpus"
 )
 
 # 2) check job status
 batch_status_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   label = "corpus"
 )
 
 # 3) collect completed jobs and write canonical embeddings parquet
 batch_collect_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   label = "corpus"
 )

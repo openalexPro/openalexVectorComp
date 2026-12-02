@@ -13,8 +13,8 @@ make_demo_openai_workspace <- function() {
   proj
 }
 
-write_demo_label_embeddings <- function(project_dir, label, df) {
-  model_dir <- file.path(project_dir, "embeddings", "model_id=text-embedding-3-small")
+write_demo_label_embeddings <- function(project_folder, label, df) {
+  model_dir <- file.path(project_folder, "embeddings", "model_id=text-embedding-3-small")
   label_dir <- file.path(model_dir, paste0("label=", label), "batch=1")
   dir.create(label_dir, recursive = TRUE, showWarnings = FALSE)
   arrow::write_parquet(df, file.path(label_dir, "embeddings-00001.parquet"))
@@ -55,7 +55,7 @@ testthat::test_that("demo_finalize_openai_batch errors for non-openai backend ya
 
 testthat::test_that("demo_finalize_openai_batch writes comparison outputs when batch embeddings are present", {
   demo_dir <- make_demo_openai_workspace()
-  project_dir <- file.path(demo_dir, "project")
+  project_folder <- file.path(demo_dir, "project")
 
   direct_df <- data.frame(
     id = c("A", "B"),
@@ -77,10 +77,10 @@ testthat::test_that("demo_finalize_openai_batch writes comparison outputs when b
     V2 = c(0.2, 0.39),
     stringsAsFactors = FALSE
   )
-  write_demo_label_embeddings(project_dir, "corpus", direct_df)
-  write_demo_label_embeddings(project_dir, "corpus_batch", batch_df)
+  write_demo_label_embeddings(project_folder, "corpus", direct_df)
+  write_demo_label_embeddings(project_folder, "corpus_batch", batch_df)
 
-  state_file <- file.path(project_dir, "openai_batch_state_label=corpus_batch.json")
+  state_file <- file.path(project_folder, "openai_batch_state_label=corpus_batch.json")
   jsonlite::write_json(
     list(
       version = 1L,
@@ -103,10 +103,10 @@ testthat::test_that("demo_finalize_openai_batch writes comparison outputs when b
       refresh_remote = TRUE,
       verbose = FALSE
     ),
-    batch_status_openai = function(project_dir, label, refresh_remote) {
+    batch_status_openai = function(project_folder, label, refresh_remote) {
       data.frame(batch_index = integer(), job_id = character(), status = character(), stringsAsFactors = FALSE)
     },
-    batch_collect_openai = function(project_dir, backend, label, verbose) {
+    batch_collect_openai = function(project_folder, backend, label, verbose) {
       list(
         state_file = state_file,
         checked_jobs = 0L,
@@ -143,7 +143,7 @@ testthat::test_that("demo_finalize_openai_batch accepts api_key argument for tok
       refresh_remote = TRUE,
       verbose = FALSE
     ),
-    batch_status_openai = function(project_dir, label, refresh_remote) {
+    batch_status_openai = function(project_folder, label, refresh_remote) {
       testthat::expect_identical(ovc_token(), "temp-test-key")
       data.frame()
     },
@@ -180,7 +180,7 @@ testthat::test_that("demo_finalize_openai_batch validates arguments and workspac
 
 testthat::test_that("demo_finalize_openai_batch reports pending batches and restores the token", {
   demo_dir <- make_demo_openai_workspace()
-  project_dir <- file.path(demo_dir, "project")
+  project_folder <- file.path(demo_dir, "project")
   jsonlite::write_json(
     list(
       version = 1L,
@@ -190,7 +190,7 @@ testthat::test_that("demo_finalize_openai_batch reports pending batches and rest
       backend = list(base_url = "https://api.openai.test/v1", timeout = 60, retries = 0),
       jobs = list()
     ),
-    path = file.path(project_dir, "openai_batch_state_label=corpus_batch.json"),
+    path = file.path(project_folder, "openai_batch_state_label=corpus_batch.json"),
     auto_unbox = TRUE
   )
 
@@ -206,11 +206,11 @@ testthat::test_that("demo_finalize_openai_batch reports pending batches and rest
 
 testthat::test_that("demo_finalize_openai_batch announces a written comparison when verbose", {
   demo_dir <- make_demo_openai_workspace()
-  project_dir <- file.path(demo_dir, "project")
+  project_folder <- file.path(demo_dir, "project")
   df <- data.frame(id = c("A", "B"), V1 = c(1, 0), V2 = c(0, 1))
-  write_demo_label_embeddings(project_dir, "corpus", df)
-  write_demo_label_embeddings(project_dir, "corpus_batch", df)
-  file.create(file.path(project_dir, "openai_batch_state_label=corpus_batch.json"))
+  write_demo_label_embeddings(project_folder, "corpus", df)
+  write_demo_label_embeddings(project_folder, "corpus_batch", df)
+  file.create(file.path(project_folder, "openai_batch_state_label=corpus_batch.json"))
 
   testthat::expect_message(
     out <- testthat::with_mocked_bindings(
@@ -231,10 +231,10 @@ testthat::test_that(".ovc_compare_direct_vs_batch validates inputs and handles z
   compare <- ovc_ns(".ovc_compare_direct_vs_batch")
   mk <- function(direct, batch) {
     demo_dir <- make_demo_openai_workspace()
-    project_dir <- file.path(demo_dir, "project")
-    write_demo_label_embeddings(project_dir, "corpus", direct)
-    write_demo_label_embeddings(project_dir, "corpus_batch", batch)
-    function() compare(project_dir, "model_id=text-embedding-3-small", batch_label = "corpus_batch")
+    project_folder <- file.path(demo_dir, "project")
+    write_demo_label_embeddings(project_folder, "corpus", direct)
+    write_demo_label_embeddings(project_folder, "corpus_batch", batch)
+    function() compare(project_folder, "model_id=text-embedding-3-small", batch_label = "corpus_batch")
   }
   ok <- data.frame(id = c("A", "B"), V1 = c(1, 0), V2 = c(0, 1))
   empty <- ok[0, ]

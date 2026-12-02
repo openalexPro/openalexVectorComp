@@ -1,6 +1,6 @@
 #' Collect completed OpenAI batch embedding jobs
 #'
-#' @param project_dir Project root directory.
+#' @param project_folder Project root directory.
 #' @param backend Backend configuration from [backend_config()]. Must
 #'   use `provider = "openai"`.
 #' @param label Embedding label partition to collect into.
@@ -9,7 +9,7 @@
 #' @return Invisibly returns a list with collection summary.
 #' @export
 batch_collect_openai <- function(
-  project_dir,
+  project_folder,
   backend = backend_config(provider = "openai"),
   label = "corpus",
   verbose = TRUE
@@ -20,7 +20,7 @@ batch_collect_openai <- function(
   label <- trimws(as.character(label))
   if (!nzchar(label)) stop("`label` must be non-empty.")
 
-  state_file <- .ovc_openai_state_file(project_dir, label)
+  state_file <- .ovc_openai_state_file(project_folder, label)
   if (!file.exists(state_file)) {
     stop("No OpenAI batch state found for label `", label, "`: ", state_file)
   }
@@ -40,7 +40,7 @@ batch_collect_openai <- function(
   model_part <- gsub("/", "_", model_id, fixed = TRUE)
   label_part <- gsub("/", "_", label, fixed = TRUE)
 
-  emb_root <- file.path(project_dir, "embeddings")
+  emb_root <- file.path(project_folder, "embeddings")
   model_dir <- file.path(emb_root, paste0("model_id=", model_part))
   label_dir <- file.path(model_dir, paste0("label=", label_part))
   if (!dir.exists(label_dir)) dir.create(label_dir, recursive = TRUE, showWarnings = FALSE)

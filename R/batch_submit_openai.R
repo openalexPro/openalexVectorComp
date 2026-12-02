@@ -3,15 +3,15 @@
 #' Preprocesses corpus text, performs preflight request-size checks, splits work
 #' into compliant OpenAI batch jobs, submits them, and returns immediately.
 #'
-#' @param project_dir Project root directory.
+#' @param project_folder Project root directory.
 #' @param backend Backend configuration from [backend_config()]. Must
 #'   use `provider = "openai"`.
-#' @param corpus_name Folder name under `project_dir` containing the corpus
+#' @param corpus_name Folder name under `project_folder` containing the corpus
 #'   dataset. Defaults to `"corpus"`.
 #' @param label Embedding label partition. Defaults to `corpus_name`.
 #' @param batch_size Number of corpus rows per Arrow scan batch while preparing
 #'   requests.
-#' @param delete_existing If `TRUE`, remove existing embeddings for `label` and
+#' @param overwrite If `TRUE`, remove existing embeddings for `label` and
 #'   existing OpenAI batch state before submitting new jobs.
 #' @param text_preprocessor Text-preparation function returning `id`, `text`,
 #'   `text_hash`.
@@ -28,12 +28,12 @@
 #' @return Invisibly returns a list with state path and submission summary.
 #' @export
 batch_submit_openai <- function(
-  project_dir,
+  project_folder,
   backend = backend_config(provider = "openai"),
   corpus_name = "corpus",
   label = corpus_name,
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   text_preprocessor = clean_abstract_for_embedding,
   cleaner_args = list(),
   save_text = TRUE,
@@ -43,7 +43,7 @@ batch_submit_openai <- function(
   verbose = TRUE
 ) {
   .ovc_validate_openai_batch_inputs(
-    project_dir = project_dir,
+    project_folder = project_folder,
     backend = backend,
     corpus_name = corpus_name,
     label = label,
@@ -67,19 +67,19 @@ batch_submit_openai <- function(
   model_part <- gsub("/", "_", model_id, fixed = TRUE)
   label_part <- gsub("/", "_", label, fixed = TRUE)
 
-  emb_root <- file.path(project_dir, "embeddings")
+  emb_root <- file.path(project_folder, "embeddings")
   model_dir <- file.path(emb_root, paste0("model_id=", model_part))
   label_dir <- file.path(model_dir, paste0("label=", label_part))
 
-  state_file <- .ovc_openai_state_file(project_dir, label)
+  state_file <- .ovc_openai_state_file(project_folder, label)
   state_lock <- paste0(state_file, ".lock")
-  work_root <- file.path(project_dir, "openai_batch", paste0("model_id=", model_part), paste0("label=", label_part))
+  work_root <- file.path(project_folder, "openai_batch", paste0("model_id=", model_part), paste0("label=", label_part))
 
-  if (!dir.exists(project_dir)) {
-    stop("`project_dir` does not exist: ", project_dir)
+  if (!dir.exists(project_folder)) {
+    stop("`project_folder` does not exist: ", project_folder)
   }
 
-  if (isTRUE(delete_existing)) {
+  if (isTRUE(overwrite)) {
     if (dir.exists(label_dir)) unlink(label_dir, recursive = TRUE)
     if (dir.exists(work_root)) unlink(work_root, recursive = TRUE)
     if (file.exists(state_file)) unlink(state_file)
@@ -100,7 +100,7 @@ batch_submit_openai <- function(
   meta$openai_batch_max_job_bytes <- as.numeric(max_job_bytes)
   yaml::write_yaml(meta, meta_path)
 
-  corpus <- normalizePath(file.path(project_dir, corpus_name), mustWork = TRUE)
+  corpus <- normalizePath(file.path(project_folder, corpus_name), mustWork = TRUE)
   ds <- arrow::open_dataset(corpus)
   req_cols <- c("id", "title", "abstract")
   missing <- setdiff(req_cols, names(ds))
@@ -229,7 +229,7 @@ batch_submit_openai <- function(
 
 #' Inspect OpenAI batch state for a label
 #'
-#' @param project_dir Project root directory.
+#' @param project_folder Project root directory.
 #' @param label Embedding label.
 #' @param refresh_remote Logical; if `TRUE`, refresh non-terminal job statuses
 #'   from OpenAI before returning.

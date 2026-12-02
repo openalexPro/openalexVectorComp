@@ -31,7 +31,7 @@ testthat::test_that("submit splits jobs by request count", {
 
   out <- testthat::with_mocked_bindings(
     openalexVectorComp::batch_submit_openai(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       max_requests_per_job = 2,
       max_job_bytes = 150 * 1024^2,
@@ -75,7 +75,7 @@ testthat::test_that("submit splits jobs by byte size", {
   uploads <- 0L
   out <- testthat::with_mocked_bindings(
     openalexVectorComp::batch_submit_openai(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       max_requests_per_job = 50000,
       max_job_bytes = 1200,
@@ -110,7 +110,7 @@ testthat::test_that("single oversized request line errors before submission", {
   testthat::expect_error(
     testthat::with_mocked_bindings(
       openalexVectorComp::batch_submit_openai(
-        project_dir = proj,
+        project_folder = proj,
         backend = backend,
         max_job_bytes = 500,
         verbose = FALSE
@@ -135,7 +135,7 @@ testthat::test_that("limit validation rejects invalid caps", {
 
   testthat::expect_error(
     openalexVectorComp::batch_submit_openai(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       max_requests_per_job = 50001,
       verbose = FALSE
@@ -144,7 +144,7 @@ testthat::test_that("limit validation rejects invalid caps", {
   )
   testthat::expect_error(
     openalexVectorComp::batch_submit_openai(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       max_job_bytes = 210 * 1024^2,
       verbose = FALSE
@@ -159,7 +159,7 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
 
   submit <- testthat::with_mocked_bindings(
     openalexVectorComp::batch_submit_openai(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       max_requests_per_job = 50000,
       verbose = FALSE
@@ -192,7 +192,7 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
   downloaded <- 0L
   out1 <- testthat::with_mocked_bindings(
     openalexVectorComp::batch_collect_openai(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       label = "corpus",
       verbose = FALSE
@@ -217,7 +217,7 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
 
   out2 <- testthat::with_mocked_bindings(
     openalexVectorComp::batch_collect_openai(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       label = "corpus",
       verbose = FALSE
@@ -240,8 +240,8 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
 
 # Helpers for state/collect tests ------------------------------------------
 
-write_openai_state <- function(project_dir, label = "corpus", jobs = list(), model_id = "text-embedding-3-small") {
-  state_file <- file.path(project_dir, paste0("openai_batch_state_label=", label, ".json"))
+write_openai_state <- function(project_folder, label = "corpus", jobs = list(), model_id = "text-embedding-3-small") {
+  state_file <- file.path(project_folder, paste0("openai_batch_state_label=", label, ".json"))
   jsonlite::write_json(
     list(
       version = 1L,
@@ -262,7 +262,7 @@ write_openai_state <- function(project_dir, label = "corpus", jobs = list(), mod
 testthat::test_that("batch input validation rejects each invalid argument", {
   validate <- ovc_ns(".ovc_validate_openai_batch_inputs")
   args <- list(
-    project_dir = tempdir(),
+    project_folder = tempdir(),
     backend = fake_openai_backend(),
     corpus_name = "corpus",
     label = "corpus",
@@ -281,7 +281,7 @@ testthat::test_that("batch input validation rejects each invalid argument", {
   }
 
   testthat::expect_null(call_with())
-  testthat::expect_error(call_with(project_dir = ""), "`project_dir` must be a non-empty")
+  testthat::expect_error(call_with(project_folder = ""), "`project_folder` must be a non-empty")
   testthat::expect_error(
     call_with(backend = backend_config(provider = "hf")),
     "must be an OpenAI backend"
@@ -463,7 +463,7 @@ testthat::test_that("submit validates preprocessor output contract", {
   submit <- function(pp) {
     testthat::with_mocked_bindings(
       openalexVectorComp::batch_submit_openai(
-        project_dir = proj,
+        project_folder = proj,
         backend = backend,
         text_preprocessor = pp,
         verbose = FALSE
@@ -494,13 +494,13 @@ testthat::test_that("submit validates preprocessor output contract", {
   testthat::expect_identical(out$submitted_rows, 0L)
 })
 
-testthat::test_that("submit skips queued rows, honours delete_existing and reports progress", {
+testthat::test_that("submit skips queued rows, honours overwrite and reports progress", {
   proj <- make_openai_batch_project(3)
   backend <- fake_openai_backend()
   n_create <- 0L
   do_submit <- function(...) {
     testthat::with_mocked_bindings(
-      openalexVectorComp::batch_submit_openai(project_dir = proj, backend = backend, ...),
+      openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, ...),
       .openai_batch_upload_file = function(backend, file_path) "file_x",
       .openai_batch_create = function(backend, input_file_id, completion_window = "24h") {
         n_create <<- n_create + 1L
@@ -525,11 +525,11 @@ testthat::test_that("submit skips queued rows, honours delete_existing and repor
   state <- jsonlite::fromJSON(first$state_file, simplifyVector = FALSE)
   testthat::expect_length(state$jobs, 1L)
 
-  # delete_existing wipes state and label embeddings and resubmits everything.
+  # overwrite wipes state and label embeddings and resubmits everything.
   stale <- file.path(first$model_dir, "label=corpus", "batch=1", "embeddings-00001.parquet")
   dir.create(dirname(stale), recursive = TRUE)
   file.create(stale)
-  third <- do_submit(delete_existing = TRUE, verbose = FALSE)
+  third <- do_submit(overwrite = TRUE, verbose = FALSE)
   testthat::expect_false(file.exists(stale))
   testthat::expect_identical(third$submitted_rows, 3L)
   state3 <- jsonlite::fromJSON(third$state_file, simplifyVector = FALSE)
@@ -558,18 +558,18 @@ testthat::test_that("submit warns on byte split, and errors on missing dir, colu
 
   testthat::expect_message(
     mocks(openalexVectorComp::batch_submit_openai(
-      project_dir = proj, backend = backend, max_job_bytes = 300, verbose = TRUE
+      project_folder = proj, backend = backend, max_job_bytes = 300, verbose = TRUE
     )),
     "split jobs by byte-size limits"
   )
 
   testthat::expect_error(
     openalexVectorComp::batch_submit_openai(
-      project_dir = file.path(tempdir(), "does-not-exist-ovc"),
+      project_folder = file.path(tempdir(), "does-not-exist-ovc"),
       backend = backend,
       verbose = FALSE
     ),
-    "`project_dir` does not exist"
+    "`project_folder` does not exist"
   )
 
   proj2 <- make_openai_batch_project(1)
@@ -578,14 +578,14 @@ testthat::test_that("submit warns on byte split, and errors on missing dir, colu
     file.path(proj2, "corpus", "corpus.parquet")
   )
   testthat::expect_error(
-    openalexVectorComp::batch_submit_openai(project_dir = proj2, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(project_folder = proj2, backend = backend, verbose = FALSE),
     "Dataset must contain columns: abstract"
   )
 
   proj3 <- make_openai_batch_project(1)
   file.create(file.path(proj3, "openai_batch_state_label=corpus.json.lock"))
   testthat::expect_error(
-    mocks(openalexVectorComp::batch_submit_openai(project_dir = proj3, backend = backend, verbose = FALSE)),
+    mocks(openalexVectorComp::batch_submit_openai(project_folder = proj3, backend = backend, verbose = FALSE)),
     "State lock exists"
   )
 })
@@ -704,7 +704,7 @@ testthat::test_that("batch_collect_openai reports collected rows when verbose", 
   proj <- make_openai_batch_project(2)
   backend <- fake_openai_backend()
   submit <- testthat::with_mocked_bindings(
-    openalexVectorComp::batch_submit_openai(project_dir = proj, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, verbose = FALSE),
     .openai_batch_upload_file = function(backend, file_path) "file_1",
     .openai_batch_create = function(...) list(id = "job_1", status = "in_progress"),
     .package = "openalexVectorComp"
@@ -741,7 +741,7 @@ testthat::test_that("submit skips rows already embedded with the same text hash"
     file.path(label_dir, "embeddings-00001.parquet")
   )
   out <- testthat::with_mocked_bindings(
-    openalexVectorComp::batch_submit_openai(project_dir = proj, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, verbose = FALSE),
     .openai_batch_upload_file = function(...) stop("no upload expected"),
     .openai_batch_create = function(...) stop("no create expected"),
     .package = "openalexVectorComp"
@@ -760,7 +760,7 @@ testthat::test_that("collect removes superseded rows from older shards", {
     file.path(label_dir, "batch=1", "embeddings-00001.parquet")
   )
   submit <- testthat::with_mocked_bindings(
-    openalexVectorComp::batch_submit_openai(project_dir = proj, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, verbose = FALSE),
     .openai_batch_upload_file = function(backend, file_path) "file_1",
     .openai_batch_create = function(...) list(id = "job_1", status = "in_progress"),
     .package = "openalexVectorComp"

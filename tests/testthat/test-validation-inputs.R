@@ -191,31 +191,31 @@ testthat::test_that("internal backend helpers handle edge cases", {
 
 testthat::test_that("embed_corpus validates key inputs", {
   testthat::expect_error(
-    embed_corpus(project_dir = "", verbose = FALSE),
-    "Parameter `project_dir` must be a non-empty directory path."
+    embed_corpus(project_folder = "", verbose = FALSE),
+    "Parameter `project_folder` must be a non-empty directory path."
   )
   testthat::expect_error(
-    embed_corpus(project_dir = tempdir(), batch_size = 0, verbose = FALSE),
+    embed_corpus(project_folder = tempdir(), batch_size = 0, verbose = FALSE),
     "`batch_size` must be a positive number."
   )
   testthat::expect_error(
-    embed_corpus(project_dir = tempdir(), backend = list(), verbose = FALSE),
+    embed_corpus(project_folder = tempdir(), backend = list(), verbose = FALSE),
     "`backend` must come from backend_config"
   )
   testthat::expect_error(
-    embed_corpus(project_dir = tempdir(), corpus_name = "", verbose = FALSE),
+    embed_corpus(project_folder = tempdir(), corpus_name = "", verbose = FALSE),
     "`corpus_name` must be a non-empty character string."
   )
   testthat::expect_error(
-    embed_corpus(project_dir = tempdir(), save_text = NA, verbose = FALSE),
+    embed_corpus(project_folder = tempdir(), save_text = NA, verbose = FALSE),
     "`save_text` must be TRUE or FALSE."
   )
   testthat::expect_error(
-    embed_corpus(project_dir = tempdir(), dry_run = NA, verbose = FALSE),
+    embed_corpus(project_folder = tempdir(), dry_run = NA, verbose = FALSE),
     "`dry_run` must be TRUE or FALSE."
   )
   testthat::expect_error(
-    embed_corpus(project_dir = tempdir(), label = "", verbose = FALSE),
+    embed_corpus(project_folder = tempdir(), label = "", verbose = FALSE),
     "`label` must be a non-empty character string."
   )
 
@@ -225,7 +225,7 @@ testthat::test_that("embed_corpus validates key inputs", {
   arrow::write_dataset(bad, path = file.path(td, "corpus"), format = "parquet")
 
   testthat::expect_error(
-    embed_corpus(project_dir = td, verbose = FALSE),
+    embed_corpus(project_folder = td, verbose = FALSE),
     "Dataset must contain columns: abstract"
   )
 
@@ -242,11 +242,11 @@ testthat::test_that("embed_corpus validates key inputs", {
   backend <- backend_config(provider = "hf", model = "BAAI/bge-small-en-v1.5")
   model_dir <- testthat::with_mocked_bindings(
     embed_corpus(
-      project_dir = td2,
+      project_folder = td2,
       corpus_name = "papers",
       backend = backend,
       batch_size = 10,
-      delete_existing = TRUE,
+      overwrite = TRUE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
@@ -284,7 +284,7 @@ testthat::test_that("fit_ridge and distance_ridge fail cleanly on invalid embedd
     format = "parquet"
   )
   testthat::expect_error(
-    distance_ridge(project_dir = proj, reference_label = "reference", corpus_label = "corpus", verbose = FALSE),
+    distance_ridge(project_folder = proj, reference_label = "reference", corpus_label = "corpus", verbose = FALSE),
     "has no `label` partition"
   )
 })

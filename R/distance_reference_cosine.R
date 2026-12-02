@@ -7,14 +7,14 @@
 #' - columns are reference ids plus `"centroid"` (reference centroid).
 #'
 #' Embeddings are expected under:
-#' `project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/...`
+#' `project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/...`
 #'
 #' Output file:
 #' - `pairwise-cosine.parquet`: wide table with first column `id` (corpus id or
 #'   `"centroid"`), reference-id columns, and a final `centroid` column.
 #'
-#' @param project_dir Project root directory containing `embeddings/`.
-#' @param embeddings_dir Model subfolder under `project_dir/embeddings`, e.g.
+#' @param project_folder Project root directory containing `embeddings/`.
+#' @param embeddings_dir Model subfolder under `project_folder/embeddings`, e.g.
 #'   `"model_id=BAAI_bge-small-en-v1.5"`.
 #' @param corpus_label Label partition used as corpus side. Defaults to
 #'   `"corpus"`.
@@ -27,10 +27,10 @@
 #' @param verbose Logical; print progress messages.
 #'
 #' @return Invisibly the output directory
-#'   `project_dir/distance_reference_cosine/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
+#'   `project_folder/distance_reference_cosine/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
 #' @export
 distance_reference_cosine <- function(
-  project_dir,
+  project_folder,
   embeddings_dir = "model_id=BAAI_bge-small-en-v1.5",
   corpus_label = "corpus",
   reference_label = "reference",
@@ -49,7 +49,7 @@ distance_reference_cosine <- function(
   }
 
   embeddings_path <- normalizePath(
-    file.path(project_dir, "embeddings", embeddings_dir),
+    file.path(project_folder, "embeddings", embeddings_dir),
     mustWork = TRUE
   )
 
@@ -60,7 +60,7 @@ distance_reference_cosine <- function(
 
   out_model_dir <- normalizePath(
     file.path(
-      project_dir,
+      project_folder,
       "distance_reference_cosine",
       embeddings_dir,
       paste0("corpus_label=", corpus_label_part),

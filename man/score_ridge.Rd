@@ -4,13 +4,13 @@
 \alias{score_ridge}
 \title{Convert ridge distances to ridge scores}
 \usage{
-score_ridge(distance_parquet, output_dir = NULL, alpha = 0.5, verbose = TRUE)
+score_ridge(distance_parquet, output = NULL, alpha = 0.5, verbose = TRUE)
 }
 \arguments{
 \item{distance_parquet}{Path to a Parquet dataset (file or directory) with
 at least columns \code{id} and \code{area_distance}.}
 
-\item{output_dir}{Optional output directory. If \code{NULL}, defaults to replacing
+\item{output}{Optional output directory. If \code{NULL}, defaults to replacing
 \code{"distance_ridge"} with \code{"score_ridge"} in \code{distance_parquet}.}
 
 \item{alpha}{Positive numeric scaling factor in
