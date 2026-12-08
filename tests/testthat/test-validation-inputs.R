@@ -135,7 +135,10 @@ testthat::test_that("backend_info and embed_texts validate backend/texts", {
 
 testthat::test_that("internal backend helpers handle edge cases", {
   as_matrix <- getFromNamespace(".embedding_as_matrix", "openalexVectorComp")
-  batch_starts <- getFromNamespace(".embedding_batch_starts", "openalexVectorComp")
+  batch_starts <- getFromNamespace(
+    ".embedding_batch_starts",
+    "openalexVectorComp"
+  )
   with_retry <- getFromNamespace(".embedding_with_retry", "openalexVectorComp")
   info_hf <- getFromNamespace(".embedding_info_hf", "openalexVectorComp")
 
@@ -178,7 +181,10 @@ testthat::test_that("internal backend helpers handle edge cases", {
     embed_url = NULL,
     max_batch_size = NULL
   ))
-  testthat::expect_match(hf_router$raw$embed_url, "/models/BAAI/bge-small-en-v1.5$")
+  testthat::expect_match(
+    hf_router$raw$embed_url,
+    "/models/BAAI/bge-small-en-v1.5$"
+  )
 
   hf_legacy <- info_hf(list(
     base_url = "https://api-inference.huggingface.co/",
@@ -186,7 +192,10 @@ testthat::test_that("internal backend helpers handle edge cases", {
     embed_url = NULL,
     max_batch_size = NULL
   ))
-  testthat::expect_match(hf_legacy$raw$embed_url, "/pipeline/feature-extraction/BAAI/bge-small-en-v1.5$")
+  testthat::expect_match(
+    hf_legacy$raw$embed_url,
+    "/pipeline/feature-extraction/BAAI/bge-small-en-v1.5$"
+  )
 })
 
 testthat::test_that("embed_corpus validates key inputs", {
@@ -277,14 +286,23 @@ testthat::test_that("fit_ridge and distance_ridge fail cleanly on invalid embedd
   )
 
   proj <- tempfile("ovc_ridge_bad_")
-  dir.create(file.path(proj, "embeddings"), recursive = TRUE, showWarnings = FALSE)
+  dir.create(
+    file.path(proj, "embeddings"),
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
   arrow::write_dataset(
     data.frame(id = c("A", "B"), V1 = c(1, -1), stringsAsFactors = FALSE),
     path = file.path(proj, "embeddings"),
     format = "parquet"
   )
   testthat::expect_error(
-    distance_ridge(project_folder = proj, reference_label = "reference", corpus_label = "corpus", verbose = FALSE),
+    distance_ridge(
+      project_folder = proj,
+      reference_label = "reference",
+      corpus_label = "corpus",
+      verbose = FALSE
+    ),
     "has no `label` partition"
   )
 })
@@ -321,7 +339,11 @@ testthat::test_that("calibrate_threshold validates missing columns and labels", 
   labels_none <- file.path(fx$root, "labels_none")
   dir.create(labels_none, recursive = TRUE, showWarnings = FALSE)
   arrow::write_dataset(
-    data.frame(id = c("ZZ1", "ZZ2"), label = c(1L, 0L), stringsAsFactors = FALSE),
+    data.frame(
+      id = c("ZZ1", "ZZ2"),
+      label = c(1L, 0L),
+      stringsAsFactors = FALSE
+    ),
     path = labels_none,
     format = "parquet"
   )

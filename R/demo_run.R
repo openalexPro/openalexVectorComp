@@ -119,7 +119,9 @@ run_demo_openalex <- function(
     max_rows = max_corpus
   )
   .ovc_copy_demo_fixture(
-    src = .ovc_demo_path("ovc_demo/project/reference_corpus/reference_small.parquet"),
+    src = .ovc_demo_path(
+      "ovc_demo/project/reference_corpus/reference_small.parquet"
+    ),
     dst_dir = reference_dir,
     dst_file = "reference_small.parquet",
     max_rows = max_reference
@@ -164,7 +166,9 @@ run_demo_openalex <- function(
     setwd(demo_dir)
     # A key given to this call reaches the render as a parameter (see the
     # template's api-key chunk); otherwise the render reads the keyring itself.
-    params <- if (!is.null(.ovc_state$api_key)) list(api_key = .ovc_state$api_key)
+    params <- if (!is.null(.ovc_state$api_key)) {
+      list(api_key = .ovc_state$api_key)
+    }
     quarto::quarto_render(input = quarto_file, execute_params = params)
 
     rendered <- TRUE
@@ -216,7 +220,9 @@ run_demo_openai <- function(
   quarto_file = "openai_demo_analysis.qmd",
   verbose = TRUE
 ) {
-  if (!is.character(api_key) || length(api_key) != 1 || !nzchar(trimws(api_key))) {
+  if (
+    !is.character(api_key) || length(api_key) != 1 || !nzchar(trimws(api_key))
+  ) {
     stop("`api_key` must be a non-empty character string. ", .no_key_hint())
   }
   if (!is.character(model) || length(model) != 1 || !nzchar(trimws(model))) {
@@ -243,14 +249,18 @@ run_demo_openai <- function(
 
   status_cmd <- paste0(
     "openalexVectorComp::batch_status_openai(\n",
-    "  project_folder = \"", out$project_dir, "\",\n",
+    "  project_folder = \"",
+    out$project_dir,
+    "\",\n",
     "  label = \"corpus_batch\",\n",
     "  refresh_remote = TRUE\n",
     ")"
   )
   finalize_cmd <- paste0(
     "openalexVectorComp::demo_finalize_openai_batch(\n",
-    "  demo_dir = \"", out$demo_dir, "\",\n",
+    "  demo_dir = \"",
+    out$demo_dir,
+    "\",\n",
     "  label = \"corpus_batch\"\n",
     ")"
   )
@@ -294,16 +304,29 @@ demo_finalize_openai_batch <- function(
   refresh_remote = TRUE,
   verbose = TRUE
 ) {
-  if (!is.character(demo_dir) || length(demo_dir) != 1 || !nzchar(trimws(demo_dir))) {
+  if (
+    !is.character(demo_dir) ||
+      length(demo_dir) != 1 ||
+      !nzchar(trimws(demo_dir))
+  ) {
     stop("`demo_dir` must be a non-empty character string.")
   }
   if (!is.character(label) || length(label) != 1 || !nzchar(trimws(label))) {
     stop("`label` must be a non-empty character string.")
   }
-  if (!is.null(api_key) && (!is.character(api_key) || length(api_key) != 1 || !nzchar(trimws(api_key)))) {
+  if (
+    !is.null(api_key) &&
+      (!is.character(api_key) ||
+        length(api_key) != 1 ||
+        !nzchar(trimws(api_key)))
+  ) {
     stop("`api_key` must be NULL or a non-empty character string.")
   }
-  if (!is.logical(refresh_remote) || length(refresh_remote) != 1 || is.na(refresh_remote)) {
+  if (
+    !is.logical(refresh_remote) ||
+      length(refresh_remote) != 1 ||
+      is.na(refresh_remote)
+  ) {
     stop("`refresh_remote` must be TRUE or FALSE.")
   }
   if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) {
@@ -326,7 +349,9 @@ demo_finalize_openai_batch <- function(
   }
 
   backend <- backend_read(backend_yaml)
-  provider <- tolower(as.character(if (is.null(backend$provider)) "" else backend$provider))
+  provider <- tolower(as.character(
+    if (is.null(backend$provider)) "" else backend$provider
+  ))
   if (!identical(provider, "openai")) {
     stop("`demo_backend.yaml` must configure provider = 'openai'.")
   }
@@ -338,7 +363,10 @@ demo_finalize_openai_batch <- function(
     model_dirs <- model_dirs[grepl("^model_id=", model_dirs)]
   }
   if (length(model_dirs) > 1L) {
-    stop("Expected exactly one model_id directory in demo, found: ", paste(model_dirs, collapse = ", "))
+    stop(
+      "Expected exactly one model_id directory in demo, found: ",
+      paste(model_dirs, collapse = ", ")
+    )
   }
   model_id_dir <- if (length(model_dirs) == 1L) model_dirs[[1]] else ""
 
@@ -366,7 +394,11 @@ demo_finalize_openai_batch <- function(
     )
   }
 
-  cmp_dir <- file.path(project_dir, "openai_batch_comparison", paste0("label=", gsub("/", "_", label, fixed = TRUE)))
+  cmp_dir <- file.path(
+    project_dir,
+    "openai_batch_comparison",
+    paste0("label=", gsub("/", "_", label, fixed = TRUE))
+  )
   comparison_parquet <- file.path(cmp_dir, "comparison.parquet")
   summary_yaml <- file.path(cmp_dir, "summary.yaml")
 
@@ -375,7 +407,11 @@ demo_finalize_openai_batch <- function(
   comparison_df <- data.frame()
   summary_df <- data.frame()
 
-  batch_path <- file.path(emb_root, model_id_dir, paste0("label=", gsub("/", "_", label, fixed = TRUE)))
+  batch_path <- file.path(
+    emb_root,
+    model_id_dir,
+    paste0("label=", gsub("/", "_", label, fixed = TRUE))
+  )
   batch_df <- tryCatch(
     arrow::open_dataset(
       batch_path,
@@ -387,7 +423,8 @@ demo_finalize_openai_batch <- function(
 
   if (!file.exists(state_file)) {
     message_txt <- paste0(
-      "No batch submission state found for label `", label,
+      "No batch submission state found for label `",
+      label,
       "`. Submit the batch first, then rerun finalize."
     )
   } else if (!nzchar(model_id_dir) || !nrow(batch_df)) {
@@ -522,7 +559,9 @@ demo_finalize_openai_batch <- function(
 
   row_cosine <- function(a, b) {
     denom <- sqrt(sum(a * a)) * sqrt(sum(b * b))
-    if (!is.finite(denom) || denom == 0) return(NA_real_)
+    if (!is.finite(denom) || denom == 0) {
+      return(NA_real_)
+    }
     sum(a * b) / denom
   }
 
@@ -545,7 +584,10 @@ demo_finalize_openai_batch <- function(
   )
   summary_df <- data.frame(
     matched_ids = nrow(comparison_df),
-    mean_cosine_similarity = mean(comparison_df$cosine_similarity, na.rm = TRUE),
+    mean_cosine_similarity = mean(
+      comparison_df$cosine_similarity,
+      na.rm = TRUE
+    ),
     min_cosine_similarity = min(comparison_df$cosine_similarity, na.rm = TRUE),
     max_abs_diff = max(comparison_df$max_abs_diff, na.rm = TRUE),
     stringsAsFactors = FALSE

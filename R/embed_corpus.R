@@ -56,7 +56,11 @@ embed_corpus <- function(
   if (!is.list(backend) || is.null(backend$provider)) {
     stop("`backend` must come from backend_config().")
   }
-  if (!is.character(corpus_name) || length(corpus_name) != 1 || !nzchar(trimws(corpus_name))) {
+  if (
+    !is.character(corpus_name) ||
+      length(corpus_name) != 1 ||
+      !nzchar(trimws(corpus_name))
+  ) {
     stop("`corpus_name` must be a non-empty character string.")
   }
   if (!is.function(text_preprocessor)) {
@@ -78,7 +82,10 @@ embed_corpus <- function(
   corpus_name <- trimws(corpus_name)
   label <- trimws(label)
 
-  corpus <- normalizePath(file.path(project_folder, corpus_name), mustWork = TRUE)
+  corpus <- normalizePath(
+    file.path(project_folder, corpus_name),
+    mustWork = TRUE
+  )
   ds <- arrow::open_dataset(corpus)
   req_cols <- c("id", "title", "abstract")
   missing <- setdiff(req_cols, names(ds))
@@ -118,10 +125,13 @@ embed_corpus <- function(
     meta_path <- file.path(model_dir, "embed_model.yaml")
     backend_meta <- backend
     backend_meta$model <- model_id
-    backend_meta$max_batch_size <- info$max_batch_size %||% backend$max_batch_size
+    backend_meta$max_batch_size <- info$max_batch_size %||%
+      backend$max_batch_size
     backend_save(backend = backend_meta, fn = meta_path)
 
-    preproc_name <- if (identical(text_preprocessor, clean_abstract_for_embedding)) {
+    preproc_name <- if (
+      identical(text_preprocessor, clean_abstract_for_embedding)
+    ) {
       "clean_abstract_for_embedding"
     } else {
       "user_defined"
@@ -148,7 +158,9 @@ embed_corpus <- function(
       message("Reusing existing label output directory: ", label_dir)
     }
   } else if (verbose) {
-    message("Dry run mode: no embeddings will be requested and no files will be written.")
+    message(
+      "Dry run mode: no embeddings will be requested and no files will be written."
+    )
   }
 
   reader <- arrow::Scanner$create(
@@ -176,7 +188,10 @@ embed_corpus <- function(
 
   existing_hash <- stats::setNames(character(), character())
   if (!overwrite) {
-    existing_hash <- .ovc_load_existing_hash(model_dir = model_dir, label_part = label_part)
+    existing_hash <- .ovc_load_existing_hash(
+      model_dir = model_dir,
+      label_part = label_part
+    )
     # Append new shards after existing ones instead of overwriting batch=1..n.
     shard_idx <- shard_offset <- .ovc_next_embed_batch_index(label_dir) - 1L
   }
@@ -234,7 +249,10 @@ embed_corpus <- function(
       parts <- strsplit(ti, "\nAbstract:", fixed = TRUE)[[1]]
       if (length(parts) >= 2) {
         cleaned_title[[i]] <- trimws(sub("^Title:\\s*", "", parts[[1]]))
-        cleaned_abstract[[i]] <- trimws(paste(parts[-1], collapse = "\nAbstract:"))
+        cleaned_abstract[[i]] <- trimws(paste(
+          parts[-1],
+          collapse = "\nAbstract:"
+        ))
       } else {
         cleaned_title[[i]] <- trimws(sub("^Title:\\s*", "", ti))
       }
@@ -242,7 +260,10 @@ embed_corpus <- function(
     list(cleaned_title = cleaned_title, cleaned_abstract = cleaned_abstract)
   }
 
-  dry_run_file <- file.path(project_folder, paste0(corpus_name, "_dryrun.parquet"))
+  dry_run_file <- file.path(
+    project_folder,
+    paste0(corpus_name, "_dryrun.parquet")
+  )
   dry_run_preview <- list()
   if (isTRUE(dry_run) && file.exists(dry_run_file)) {
     unlink(dry_run_file)

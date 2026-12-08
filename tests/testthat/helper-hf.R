@@ -2,8 +2,12 @@
 # HF_TOKEN, else the package's key.
 ovc_hf_token <- function() {
   token <- tryCatch(keyring::key_get("API_huggingface"), error = function(e) "")
-  if (!nzchar(token)) token <- Sys.getenv("HF_TOKEN")
-  if (!nzchar(token)) token <- openalexEcosystemCore::eco_key("openalexVectorComp") %||% ""
+  if (!nzchar(token)) {
+    token <- Sys.getenv("HF_TOKEN")
+  }
+  if (!nzchar(token)) {
+    token <- openalexEcosystemCore::eco_key("openalexVectorComp") %||% ""
+  }
   trimws(token)
 }
 

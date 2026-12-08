@@ -39,10 +39,17 @@ testthat::test_that("submit splits jobs by request count", {
     ),
     .openai_batch_upload_file = function(backend, file_path) {
       uploads <<- uploads + 1L
-      uploaded_lines <<- c(uploaded_lines, length(readLines(file_path, warn = FALSE)))
+      uploaded_lines <<- c(
+        uploaded_lines,
+        length(readLines(file_path, warn = FALSE))
+      )
       paste0("file_", uploads)
     },
-    .openai_batch_create = function(backend, input_file_id, completion_window = "24h") {
+    .openai_batch_create = function(
+      backend,
+      input_file_id,
+      completion_window = "24h"
+    ) {
       creates <<- creates + 1L
       list(id = paste0("job_", creates), status = "validating")
     },
@@ -85,7 +92,11 @@ testthat::test_that("submit splits jobs by byte size", {
       uploads <<- uploads + 1L
       paste0("file_", uploads)
     },
-    .openai_batch_create = function(backend, input_file_id, completion_window = "24h") {
+    .openai_batch_create = function(
+      backend,
+      input_file_id,
+      completion_window = "24h"
+    ) {
       list(id = paste0("job_", input_file_id), status = "validating")
     },
     .package = "openalexVectorComp"
@@ -119,7 +130,11 @@ testthat::test_that("single oversized request line errors before submission", {
         uploads <<- uploads + 1L
         "file_1"
       },
-      .openai_batch_create = function(backend, input_file_id, completion_window = "24h") {
+      .openai_batch_create = function(
+        backend,
+        input_file_id,
+        completion_window = "24h"
+      ) {
         list(id = "job_1", status = "validating")
       },
       .package = "openalexVectorComp"
@@ -165,7 +180,11 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
       verbose = FALSE
     ),
     .openai_batch_upload_file = function(backend, file_path) "file_1",
-    .openai_batch_create = function(backend, input_file_id, completion_window = "24h") {
+    .openai_batch_create = function(
+      backend,
+      input_file_id,
+      completion_window = "24h"
+    ) {
       list(id = "job_1", status = "in_progress")
     },
     .package = "openalexVectorComp"
@@ -175,18 +194,25 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
   state <- jsonlite::fromJSON(submit$state_file, simplifyVector = FALSE)
   manifest <- arrow::read_parquet(state$jobs[[1]]$manifest_parquet)
 
-  lines <- vapply(seq_len(nrow(manifest)), function(i) {
-    jsonlite::toJSON(list(
-      custom_id = as.character(manifest$custom_id[[i]]),
-      response = list(
-        body = list(
-          data = list(
-            list(embedding = c(i * 0.1, i * 0.2, i * 0.3))
+  lines <- vapply(
+    seq_len(nrow(manifest)),
+    function(i) {
+      jsonlite::toJSON(
+        list(
+          custom_id = as.character(manifest$custom_id[[i]]),
+          response = list(
+            body = list(
+              data = list(
+                list(embedding = c(i * 0.1, i * 0.2, i * 0.3))
+              )
+            )
           )
-        )
+        ),
+        auto_unbox = TRUE
       )
-    ), auto_unbox = TRUE)
-  }, character(1))
+    },
+    character(1)
+  )
   writeLines(lines, fake_output)
 
   downloaded <- 0L
@@ -211,8 +237,18 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
   testthat::expect_equal(out1$downloaded_jobs, 1L)
   testthat::expect_equal(downloaded, 1L)
 
-  model_dir <- file.path(proj, "embeddings", "model_id=text-embedding-3-small", "label=corpus")
-  files <- list.files(model_dir, pattern = "embeddings-.*[.]parquet$", recursive = TRUE, full.names = TRUE)
+  model_dir <- file.path(
+    proj,
+    "embeddings",
+    "model_id=text-embedding-3-small",
+    "label=corpus"
+  )
+  files <- list.files(
+    model_dir,
+    pattern = "embeddings-.*[.]parquet$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
   testthat::expect_length(files, 1L)
 
   out2 <- testthat::with_mocked_bindings(
@@ -234,21 +270,38 @@ testthat::test_that("collect ingests completed jobs and is idempotent", {
   )
 
   testthat::expect_equal(out2$downloaded_jobs, 0L)
-  files2 <- list.files(model_dir, pattern = "embeddings-.*[.]parquet$", recursive = TRUE, full.names = TRUE)
+  files2 <- list.files(
+    model_dir,
+    pattern = "embeddings-.*[.]parquet$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
   testthat::expect_length(files2, 1L)
 })
 
 # Helpers for state/collect tests ------------------------------------------
 
-write_openai_state <- function(project_folder, label = "corpus", jobs = list(), model_id = "text-embedding-3-small") {
-  state_file <- file.path(project_folder, paste0("openai_batch_state_label=", label, ".json"))
+write_openai_state <- function(
+  project_folder,
+  label = "corpus",
+  jobs = list(),
+  model_id = "text-embedding-3-small"
+) {
+  state_file <- file.path(
+    project_folder,
+    paste0("openai_batch_state_label=", label, ".json")
+  )
   jsonlite::write_json(
     list(
       version = 1L,
       provider = "openai",
       model_id = model_id,
       label = label,
-      backend = list(base_url = "https://api.openai.test/v1", timeout = 30, retries = 0),
+      backend = list(
+        base_url = "https://api.openai.test/v1",
+        timeout = 30,
+        retries = 0
+      ),
       jobs = jobs
     ),
     path = state_file,
@@ -281,20 +334,47 @@ testthat::test_that("batch input validation rejects each invalid argument", {
   }
 
   testthat::expect_null(call_with())
-  testthat::expect_error(call_with(project_folder = ""), "`project_folder` must be a non-empty")
+  testthat::expect_error(
+    call_with(project_folder = ""),
+    "`project_folder` must be a non-empty"
+  )
   testthat::expect_error(
     call_with(backend = backend_config(provider = "hf")),
     "must be an OpenAI backend"
   )
-  testthat::expect_error(call_with(corpus_name = " "), "`corpus_name` must be a non-empty")
+  testthat::expect_error(
+    call_with(corpus_name = " "),
+    "`corpus_name` must be a non-empty"
+  )
   testthat::expect_error(call_with(label = ""), "`label` must be a non-empty")
-  testthat::expect_error(call_with(batch_size = 0), "`batch_size` must be a positive number")
-  testthat::expect_error(call_with(text_preprocessor = "x"), "`text_preprocessor` must be a function")
-  testthat::expect_error(call_with(cleaner_args = "x"), "`cleaner_args` must be a list")
-  testthat::expect_error(call_with(save_text = NA), "`save_text` must be TRUE or FALSE")
-  testthat::expect_error(call_with(max_requests_per_job = "a"), "`max_requests_per_job` must be numeric scalar")
-  testthat::expect_error(call_with(max_job_bytes = Inf), "`max_job_bytes` must be numeric scalar")
-  testthat::expect_error(call_with(completion_window = "1h"), "must currently be '24h'")
+  testthat::expect_error(
+    call_with(batch_size = 0),
+    "`batch_size` must be a positive number"
+  )
+  testthat::expect_error(
+    call_with(text_preprocessor = "x"),
+    "`text_preprocessor` must be a function"
+  )
+  testthat::expect_error(
+    call_with(cleaner_args = "x"),
+    "`cleaner_args` must be a list"
+  )
+  testthat::expect_error(
+    call_with(save_text = NA),
+    "`save_text` must be TRUE or FALSE"
+  )
+  testthat::expect_error(
+    call_with(max_requests_per_job = "a"),
+    "`max_requests_per_job` must be numeric scalar"
+  )
+  testthat::expect_error(
+    call_with(max_job_bytes = Inf),
+    "`max_job_bytes` must be numeric scalar"
+  )
+  testthat::expect_error(
+    call_with(completion_window = "1h"),
+    "must currently be '24h'"
+  )
 })
 
 testthat::test_that("state helpers read, default, lock and index consistently", {
@@ -314,7 +394,11 @@ testthat::test_that("state helpers read, default, lock and index consistently", 
     "openai_batch_state_label=a_b.json"
   )
 
-  fresh <- state_read(file.path(td, "nope.json"), model_id = "m", backend = list(base_url = "u"))
+  fresh <- state_read(
+    file.path(td, "nope.json"),
+    model_id = "m",
+    backend = list(base_url = "u")
+  )
   testthat::expect_identical(fresh$model_id, "m")
   testthat::expect_identical(fresh$backend$base_url, "u")
   testthat::expect_equal(fresh$backend$timeout, 60)
@@ -333,9 +417,14 @@ testthat::test_that("state helpers read, default, lock and index consistently", 
   testthat::expect_false(lock_acquire(lock))
 
   testthat::expect_identical(next_index(list(jobs = list())), 1L)
-  testthat::expect_identical(next_index(list(jobs = list(list(job_id = "a")))), 1L)
   testthat::expect_identical(
-    next_index(list(jobs = list(list(batch_index = 2L), list(batch_index = 5L)))),
+    next_index(list(jobs = list(list(job_id = "a")))),
+    1L
+  )
+  testthat::expect_identical(
+    next_index(list(
+      jobs = list(list(batch_index = 2L), list(batch_index = 5L))
+    )),
     6L
   )
 
@@ -351,15 +440,28 @@ testthat::test_that("state helpers read, default, lock and index consistently", 
   testthat::expect_identical(active_ids(list(jobs = jobs)), c("c1", "c2"))
 
   testthat::expect_identical(
-    is_terminal(c("completed", "FAILED", "expired", "cancelled", "in_progress")),
+    is_terminal(c(
+      "completed",
+      "FAILED",
+      "expired",
+      "cancelled",
+      "in_progress"
+    )),
     c(TRUE, TRUE, TRUE, TRUE, FALSE)
   )
 
   testthat::expect_identical(to_df(list(jobs = list())), data.frame())
-  df <- to_df(list(jobs = list(
-    list(batch_index = 1L, job_id = "j1", status = "completed", row_count_submitted = 3L),
-    list(job_id = "j2")
-  )))
+  df <- to_df(list(
+    jobs = list(
+      list(
+        batch_index = 1L,
+        job_id = "j1",
+        status = "completed",
+        row_count_submitted = 3L
+      ),
+      list(job_id = "j2")
+    )
+  ))
   testthat::expect_identical(df$job_id, c("j1", "j2"))
   testthat::expect_identical(df$batch_index, c(1L, NA_integer_))
   testthat::expect_identical(df$row_count_submitted, c(3L, 0L))
@@ -367,18 +469,25 @@ testthat::test_that("state helpers read, default, lock and index consistently", 
 
 testthat::test_that("job update from remote keeps old ids and records errors", {
   update <- ovc_ns(".ovc_openai_job_update_from_remote")
-  job <- list(status = "validating", output_file_id = "of_old", error_file_id = "")
+  job <- list(
+    status = "validating",
+    output_file_id = "of_old",
+    error_file_id = ""
+  )
 
   same <- update(job, list())
   testthat::expect_identical(same$status, "validating")
   testthat::expect_identical(same$output_file_id, "of_old")
   testthat::expect_null(same$error_message)
 
-  upd <- update(job, list(
-    status = "failed",
-    error_file_id = "ef_1",
-    errors = list(data = list(list(code = "invalid_request")))
-  ))
+  upd <- update(
+    job,
+    list(
+      status = "failed",
+      error_file_id = "ef_1",
+      errors = list(data = list(list(code = "invalid_request")))
+    )
+  )
   testthat::expect_identical(upd$status, "failed")
   testthat::expect_identical(upd$output_file_id, "of_old")
   testthat::expect_identical(upd$error_file_id, "ef_1")
@@ -411,7 +520,10 @@ testthat::test_that("output JSONL parsing handles both shapes and rejects bad fi
     "No embeddings could be parsed"
   )
   testthat::expect_error(
-    parse(write_lines(c('{"custom_id":"a","embedding":[1]}', '{"custom_id":"a","embedding":[2]}'))),
+    parse(write_lines(c(
+      '{"custom_id":"a","embedding":[1]}',
+      '{"custom_id":"a","embedding":[2]}'
+    ))),
     "Duplicate `custom_id`"
   )
 })
@@ -439,7 +551,12 @@ testthat::test_that("embedding output builder joins manifest and validates it", 
     "Manifest must include"
   )
   testthat::expect_error(
-    build(list(custom_id = "zz", embeddings = list(1)), manifest, "openai", "m"),
+    build(
+      list(custom_id = "zz", embeddings = list(1)),
+      manifest,
+      "openai",
+      "m"
+    ),
     "missing in manifest"
   )
 })
@@ -468,7 +585,9 @@ testthat::test_that("submit validates preprocessor output contract", {
         text_preprocessor = pp,
         verbose = FALSE
       ),
-      .openai_batch_upload_file = function(backend, file_path) stop("no upload expected"),
+      .openai_batch_upload_file = function(backend, file_path) {
+        stop("no upload expected")
+      },
       .openai_batch_create = function(...) stop("no create expected"),
       .package = "openalexVectorComp"
     )
@@ -484,7 +603,9 @@ testthat::test_that("submit validates preprocessor output contract", {
     "ids not present"
   )
   testthat::expect_error(
-    submit(function(df) data.frame(id = rep(df$id[1], 2), text = "t", text_hash = c("a", "b"))),
+    submit(function(df) {
+      data.frame(id = rep(df$id[1], 2), text = "t", text_hash = c("a", "b"))
+    }),
     "duplicated ids"
   )
 
@@ -500,9 +621,17 @@ testthat::test_that("submit skips queued rows, honours overwrite and reports pro
   n_create <- 0L
   do_submit <- function(...) {
     testthat::with_mocked_bindings(
-      openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, ...),
+      openalexVectorComp::batch_submit_openai(
+        project_folder = proj,
+        backend = backend,
+        ...
+      ),
       .openai_batch_upload_file = function(backend, file_path) "file_x",
-      .openai_batch_create = function(backend, input_file_id, completion_window = "24h") {
+      .openai_batch_create = function(
+        backend,
+        input_file_id,
+        completion_window = "24h"
+      ) {
         n_create <<- n_create + 1L
         list(id = paste0("job_", n_create), status = "validating")
       },
@@ -526,7 +655,12 @@ testthat::test_that("submit skips queued rows, honours overwrite and reports pro
   testthat::expect_length(state$jobs, 1L)
 
   # overwrite wipes state and label embeddings and resubmits everything.
-  stale <- file.path(first$model_dir, "label=corpus", "batch=1", "embeddings-00001.parquet")
+  stale <- file.path(
+    first$model_dir,
+    "label=corpus",
+    "batch=1",
+    "embeddings-00001.parquet"
+  )
   dir.create(dirname(stale), recursive = TRUE)
   file.create(stale)
   third <- do_submit(overwrite = TRUE, verbose = FALSE)
@@ -549,7 +683,11 @@ testthat::test_that("submit warns on byte split, and errors on missing dir, colu
     testthat::with_mocked_bindings(
       code,
       .openai_batch_upload_file = function(backend, file_path) "file_x",
-      .openai_batch_create = function(backend, input_file_id, completion_window = "24h") {
+      .openai_batch_create = function(
+        backend,
+        input_file_id,
+        completion_window = "24h"
+      ) {
         list(id = "job", status = "validating")
       },
       .package = "openalexVectorComp"
@@ -558,7 +696,10 @@ testthat::test_that("submit warns on byte split, and errors on missing dir, colu
 
   testthat::expect_message(
     mocks(openalexVectorComp::batch_submit_openai(
-      project_folder = proj, backend = backend, max_job_bytes = 300, verbose = TRUE
+      project_folder = proj,
+      backend = backend,
+      max_job_bytes = 300,
+      verbose = TRUE
     )),
     "split jobs by byte-size limits"
   )
@@ -578,14 +719,22 @@ testthat::test_that("submit warns on byte split, and errors on missing dir, colu
     file.path(proj2, "corpus", "corpus.parquet")
   )
   testthat::expect_error(
-    openalexVectorComp::batch_submit_openai(project_folder = proj2, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(
+      project_folder = proj2,
+      backend = backend,
+      verbose = FALSE
+    ),
     "Dataset must contain columns: abstract"
   )
 
   proj3 <- make_openai_batch_project(1)
   file.create(file.path(proj3, "openai_batch_state_label=corpus.json.lock"))
   testthat::expect_error(
-    mocks(openalexVectorComp::batch_submit_openai(project_folder = proj3, backend = backend, verbose = FALSE)),
+    mocks(openalexVectorComp::batch_submit_openai(
+      project_folder = proj3,
+      backend = backend,
+      verbose = FALSE
+    )),
     "State lock exists"
   )
 })
@@ -593,15 +742,39 @@ testthat::test_that("submit warns on byte split, and errors on missing dir, colu
 testthat::test_that("batch_status_openai validates input and refreshes non-terminal jobs", {
   proj <- make_openai_batch_project(1)
 
-  testthat::expect_error(batch_status_openai(proj, label = " "), "`label` must be non-empty")
-  testthat::expect_error(batch_status_openai(proj, refresh_remote = NA), "TRUE or FALSE")
+  testthat::expect_error(
+    batch_status_openai(proj, label = " "),
+    "`label` must be non-empty"
+  )
+  testthat::expect_error(
+    batch_status_openai(proj, refresh_remote = NA),
+    "TRUE or FALSE"
+  )
   testthat::expect_identical(batch_status_openai(proj), data.frame())
 
-  state_file <- write_openai_state(proj, jobs = list(
-    list(job_id = "j_pending", batch_index = 1L, status = "in_progress", ingested_at = ""),
-    list(job_id = "j_done", batch_index = 2L, status = "completed", ingested_at = ""),
-    list(job_id = "j_ingested", batch_index = 3L, status = "in_progress", ingested_at = "2026-01-01")
-  ))
+  state_file <- write_openai_state(
+    proj,
+    jobs = list(
+      list(
+        job_id = "j_pending",
+        batch_index = 1L,
+        status = "in_progress",
+        ingested_at = ""
+      ),
+      list(
+        job_id = "j_done",
+        batch_index = 2L,
+        status = "completed",
+        ingested_at = ""
+      ),
+      list(
+        job_id = "j_ingested",
+        batch_index = 3L,
+        status = "in_progress",
+        ingested_at = "2026-01-01"
+      )
+    )
+  )
 
   asked <- character()
   seen_backend <- NULL
@@ -615,9 +788,15 @@ testthat::test_that("batch_status_openai validates input and refreshes non-termi
     .package = "openalexVectorComp"
   )
   testthat::expect_identical(asked, "j_pending")
-  testthat::expect_identical(seen_backend$base_url, "https://api.openai.test/v1")
+  testthat::expect_identical(
+    seen_backend$base_url,
+    "https://api.openai.test/v1"
+  )
   testthat::expect_identical(seen_backend$timeout, 30)
-  testthat::expect_identical(df$status, c("completed", "completed", "in_progress"))
+  testthat::expect_identical(
+    df$status,
+    c("completed", "completed", "in_progress")
+  )
   saved <- jsonlite::fromJSON(state_file, simplifyVector = FALSE)
   testthat::expect_identical(saved$jobs[[1]]$output_file_id, "of_1")
 
@@ -634,7 +813,11 @@ testthat::test_that("batch_collect_openai validates inputs, state and lock", {
   backend <- fake_openai_backend()
 
   testthat::expect_error(
-    batch_collect_openai(proj, backend = backend_config(provider = "hf"), verbose = FALSE),
+    batch_collect_openai(
+      proj,
+      backend = backend_config(provider = "hf"),
+      verbose = FALSE
+    ),
     "must be an OpenAI backend"
   )
   testthat::expect_error(
@@ -667,11 +850,14 @@ testthat::test_that("batch_collect_openai validates inputs, state and lock", {
 testthat::test_that("batch_collect_openai counts failed, pending and output-less jobs", {
   proj <- make_openai_batch_project(1)
   backend <- fake_openai_backend()
-  state_file <- write_openai_state(proj, jobs = list(
-    list(job_id = "j_fail", status = "in_progress", ingested_at = ""),
-    list(job_id = "j_wait", status = "validating", ingested_at = ""),
-    list(job_id = "j_nofile", status = "in_progress", ingested_at = "")
-  ))
+  state_file <- write_openai_state(
+    proj,
+    jobs = list(
+      list(job_id = "j_fail", status = "in_progress", ingested_at = ""),
+      list(job_id = "j_wait", status = "validating", ingested_at = ""),
+      list(job_id = "j_nofile", status = "in_progress", ingested_at = "")
+    )
+  )
   remote <- list(
     j_fail = list(status = "failed", errors = list(message = "boom")),
     j_wait = list(status = "in_progress"),
@@ -697,28 +883,46 @@ testthat::test_that("batch_collect_openai counts failed, pending and output-less
   testthat::expect_identical(saved$jobs[[1]]$status, "failed")
   testthat::expect_match(saved$jobs[[1]]$error_message, "boom")
   testthat::expect_identical(saved$jobs[[2]]$status, "in_progress")
-  testthat::expect_identical(saved$jobs[[3]]$error_message, "Completed job has no output_file_id.")
+  testthat::expect_identical(
+    saved$jobs[[3]]$error_message,
+    "Completed job has no output_file_id."
+  )
 })
 
 testthat::test_that("batch_collect_openai reports collected rows when verbose", {
   proj <- make_openai_batch_project(2)
   backend <- fake_openai_backend()
   submit <- testthat::with_mocked_bindings(
-    openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(
+      project_folder = proj,
+      backend = backend,
+      verbose = FALSE
+    ),
     .openai_batch_upload_file = function(backend, file_path) "file_1",
-    .openai_batch_create = function(...) list(id = "job_1", status = "in_progress"),
+    .openai_batch_create = function(...) {
+      list(id = "job_1", status = "in_progress")
+    },
     .package = "openalexVectorComp"
   )
   state <- jsonlite::fromJSON(submit$state_file, simplifyVector = FALSE)
   manifest <- arrow::read_parquet(state$jobs[[1]]$manifest_parquet)
-  lines <- vapply(manifest$custom_id, function(cid) {
-    jsonlite::toJSON(list(custom_id = cid, embedding = c(1, 0)), auto_unbox = TRUE)
-  }, character(1))
+  lines <- vapply(
+    manifest$custom_id,
+    function(cid) {
+      jsonlite::toJSON(
+        list(custom_id = cid, embedding = c(1, 0)),
+        auto_unbox = TRUE
+      )
+    },
+    character(1)
+  )
 
   testthat::expect_message(
     out <- testthat::with_mocked_bindings(
       batch_collect_openai(proj, backend = backend, verbose = TRUE),
-      .openai_batch_get = function(backend, job_id) list(status = "completed", output_file_id = "of"),
+      .openai_batch_get = function(backend, job_id) {
+        list(status = "completed", output_file_id = "of")
+      },
       .openai_batch_download_file = function(backend, file_id, dest) {
         writeLines(lines, dest)
         invisible(dest)
@@ -733,15 +937,29 @@ testthat::test_that("batch_collect_openai reports collected rows when verbose", 
 testthat::test_that("submit skips rows already embedded with the same text hash", {
   proj <- make_openai_batch_project(2)
   backend <- fake_openai_backend()
-  prep <- clean_abstract_for_embedding(arrow::read_parquet(file.path(proj, "corpus", "corpus.parquet")))
-  label_dir <- file.path(proj, "embeddings", "model_id=text-embedding-3-small", "label=corpus", "batch=1")
+  prep <- clean_abstract_for_embedding(arrow::read_parquet(file.path(
+    proj,
+    "corpus",
+    "corpus.parquet"
+  )))
+  label_dir <- file.path(
+    proj,
+    "embeddings",
+    "model_id=text-embedding-3-small",
+    "label=corpus",
+    "batch=1"
+  )
   dir.create(label_dir, recursive = TRUE)
   arrow::write_parquet(
     data.frame(id = prep$id, text_hash = prep$text_hash, V1 = 1),
     file.path(label_dir, "embeddings-00001.parquet")
   )
   out <- testthat::with_mocked_bindings(
-    openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(
+      project_folder = proj,
+      backend = backend,
+      verbose = FALSE
+    ),
     .openai_batch_upload_file = function(...) stop("no upload expected"),
     .openai_batch_create = function(...) stop("no create expected"),
     .package = "openalexVectorComp"
@@ -752,7 +970,12 @@ testthat::test_that("submit skips rows already embedded with the same text hash"
 testthat::test_that("collect removes superseded rows from older shards", {
   proj <- make_openai_batch_project(2)
   backend <- fake_openai_backend()
-  label_dir <- file.path(proj, "embeddings", "model_id=text-embedding-3-small", "label=corpus")
+  label_dir <- file.path(
+    proj,
+    "embeddings",
+    "model_id=text-embedding-3-small",
+    "label=corpus"
+  )
   # Older shard: stale W1/W2 (hash differs, so both get resubmitted) plus W9.
   dir.create(file.path(label_dir, "batch=1"), recursive = TRUE)
   arrow::write_parquet(
@@ -760,20 +983,35 @@ testthat::test_that("collect removes superseded rows from older shards", {
     file.path(label_dir, "batch=1", "embeddings-00001.parquet")
   )
   submit <- testthat::with_mocked_bindings(
-    openalexVectorComp::batch_submit_openai(project_folder = proj, backend = backend, verbose = FALSE),
+    openalexVectorComp::batch_submit_openai(
+      project_folder = proj,
+      backend = backend,
+      verbose = FALSE
+    ),
     .openai_batch_upload_file = function(backend, file_path) "file_1",
-    .openai_batch_create = function(...) list(id = "job_1", status = "in_progress"),
+    .openai_batch_create = function(...) {
+      list(id = "job_1", status = "in_progress")
+    },
     .package = "openalexVectorComp"
   )
   testthat::expect_identical(submit$submitted_rows, 2L)
   state <- jsonlite::fromJSON(submit$state_file, simplifyVector = FALSE)
   manifest <- arrow::read_parquet(state$jobs[[1]]$manifest_parquet)
-  lines <- vapply(manifest$custom_id, function(cid) {
-    jsonlite::toJSON(list(custom_id = cid, embedding = c(1, 1)), auto_unbox = TRUE)
-  }, character(1))
+  lines <- vapply(
+    manifest$custom_id,
+    function(cid) {
+      jsonlite::toJSON(
+        list(custom_id = cid, embedding = c(1, 1)),
+        auto_unbox = TRUE
+      )
+    },
+    character(1)
+  )
   testthat::with_mocked_bindings(
     batch_collect_openai(proj, backend = backend, verbose = FALSE),
-    .openai_batch_get = function(backend, job_id) list(status = "completed", output_file_id = "of"),
+    .openai_batch_get = function(backend, job_id) {
+      list(status = "completed", output_file_id = "of")
+    },
     .openai_batch_download_file = function(backend, file_id, dest) {
       writeLines(lines, dest)
       invisible(dest)

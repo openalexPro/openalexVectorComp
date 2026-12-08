@@ -24,12 +24,21 @@ score_reference_cosine <- function(
   alpha = 1,
   verbose = TRUE
 ) {
-  if (!is.character(distance_parquet) || length(distance_parquet) != 1 || !nzchar(trimws(distance_parquet))) {
+  if (
+    !is.character(distance_parquet) ||
+      length(distance_parquet) != 1 ||
+      !nzchar(trimws(distance_parquet))
+  ) {
     stop("`distance_parquet` must be a non-empty character string.")
   }
   method <- match.arg(method)
   if (method == "exponential") {
-    if (!is.numeric(alpha) || length(alpha) != 1 || !is.finite(alpha) || alpha <= 0) {
+    if (
+      !is.numeric(alpha) ||
+        length(alpha) != 1 ||
+        !is.finite(alpha) ||
+        alpha <= 0
+    ) {
       stop("`alpha` must be a positive number when `method = \"exponential\"`.")
     }
   }
@@ -38,7 +47,12 @@ score_reference_cosine <- function(
 
   if (is.null(output)) {
     if (grepl("distance_reference_cosine", distance_parquet, fixed = TRUE)) {
-      output <- sub("distance_reference_cosine", "score_reference_cosine", distance_parquet, fixed = TRUE)
+      output <- sub(
+        "distance_reference_cosine",
+        "score_reference_cosine",
+        distance_parquet,
+        fixed = TRUE
+      )
     } else {
       output <- file.path(dirname(distance_parquet), "score_reference_cosine")
     }
@@ -60,7 +74,9 @@ score_reference_cosine <- function(
   }
   value_cols <- setdiff(names(ds), "id")
   if (!length(value_cols)) {
-    stop("`distance_parquet` must contain at least one distance column besides `id`.")
+    stop(
+      "`distance_parquet` must contain at least one distance column besides `id`."
+    )
   }
 
   query <- ds |>
@@ -71,7 +87,10 @@ score_reference_cosine <- function(
     linear = query |>
       dplyr::mutate(dplyr::across(dplyr::all_of(value_cols), ~ 1 - .x)),
     exponential = query |>
-      dplyr::mutate(dplyr::across(dplyr::all_of(value_cols), ~ exp(-alpha * .x)))
+      dplyr::mutate(dplyr::across(
+        dplyr::all_of(value_cols),
+        ~ exp(-alpha * .x)
+      ))
   )
 
   arrow::write_dataset(query, path = output, format = "parquet")

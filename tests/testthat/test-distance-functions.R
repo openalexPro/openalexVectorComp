@@ -78,7 +78,10 @@ testthat::test_that("similarity_cosine and distance_cosine handle vectors and ma
   testthat::expect_equal(unname(sims), c(1, 0, -1))
   testthat::expect_equal(unname(dists), c(0, 1, 2))
 
-  testthat::expect_true(is.na(openalexVectorComp::similarity_cosine(c(0, 0), c(1, 1))))
+  testthat::expect_true(is.na(openalexVectorComp::similarity_cosine(
+    c(0, 0),
+    c(1, 1)
+  )))
 })
 
 testthat::test_that("fit_ridge returns persisted reference-area fit", {
@@ -115,7 +118,10 @@ testthat::test_that("distance_reference_cosine writes one distance matrix with c
   testthat::expect_true(dir.exists(out_dir))
   out_file <- file.path(out_dir, "pairwise-cosine.parquet")
   testthat::expect_true(file.exists(out_file))
-  testthat::expect_false(file.exists(file.path(out_dir, "centroid-cosine.parquet")))
+  testthat::expect_false(file.exists(file.path(
+    out_dir,
+    "centroid-cosine.parquet"
+  )))
   mat <- arrow::read_parquet(out_file)
 
   testthat::expect_true("id" %in% names(mat))
@@ -126,7 +132,10 @@ testthat::test_that("distance_reference_cosine writes one distance matrix with c
 
   ref_cols <- setdiff(names(mat), c("id", "centroid"))
   testthat::expect_equal(sort(ref_cols), sort(p$reference_ids))
-  testthat::expect_true(all(is.finite(as.matrix(mat[, c(ref_cols, "centroid"), drop = FALSE]))))
+  testthat::expect_true(all(is.finite(as.matrix(mat[,
+    c(ref_cols, "centroid"),
+    drop = FALSE
+  ]))))
 })
 
 testthat::test_that("distance_reference_cosine validates labels and max_cells guard", {
@@ -170,7 +179,12 @@ testthat::test_that("distance_reference_cosine errors on duplicate ids within a 
     batch = c(1, 1, 1),
     stringsAsFactors = FALSE
   )
-  arrow::write_dataset(emb, path = model_dir, format = "parquet", partitioning = c("label", "batch"))
+  arrow::write_dataset(
+    emb,
+    path = model_dir,
+    format = "parquet",
+    partitioning = c("label", "batch")
+  )
 
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
@@ -197,7 +211,12 @@ testthat::test_that("distance_reference_cosine validates zero-norm and centroid 
     batch = c(1, 1),
     stringsAsFactors = FALSE
   )
-  arrow::write_dataset(emb_zero, path = model_dir, format = "parquet", partitioning = c("label", "batch"))
+  arrow::write_dataset(
+    emb_zero,
+    path = model_dir,
+    format = "parquet",
+    partitioning = c("label", "batch")
+  )
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
       project_folder = td_zero,
@@ -220,7 +239,12 @@ testthat::test_that("distance_reference_cosine validates zero-norm and centroid 
     batch = c(1, 1, 1),
     stringsAsFactors = FALSE
   )
-  arrow::write_dataset(emb_deg, path = model_dir2, format = "parquet", partitioning = c("label", "batch"))
+  arrow::write_dataset(
+    emb_deg,
+    path = model_dir2,
+    format = "parquet",
+    partitioning = c("label", "batch")
+  )
   testthat::expect_error(
     openalexVectorComp::distance_reference_cosine(
       project_folder = td_deg,
@@ -245,7 +269,10 @@ testthat::test_that("distance_reference_cosine centroid axis matches manual valu
   )
   mat <- arrow::read_parquet(file.path(out_dir, "pairwise-cosine.parquet"))
 
-  ds <- arrow::open_dataset(p$model_dir, factory_options = list(exclude_invalid_files = TRUE))
+  ds <- arrow::open_dataset(
+    p$model_dir,
+    factory_options = list(exclude_invalid_files = TRUE)
+  )
   ref_df <- ds |>
     dplyr::filter(label == "reference") |>
     dplyr::select(id, V1, V2) |>
@@ -259,30 +286,48 @@ testthat::test_that("distance_reference_cosine centroid axis matches manual valu
   C <- as.matrix(corpus_df[, c("V1", "V2")])
   Rn <- R / sqrt(rowSums(R^2))
   Cn <- C / sqrt(rowSums(C^2))
-  rc <- colMeans(Rn); rc <- rc / sqrt(sum(rc^2))
-  cc <- colMeans(Cn); cc <- cc / sqrt(sum(cc^2))
+  rc <- colMeans(Rn)
+  rc <- rc / sqrt(sum(rc^2))
+  cc <- colMeans(Cn)
+  cc <- cc / sqrt(sum(cc^2))
 
   # One regular cell
   c_id <- corpus_df$id[[1]]
   r_id <- ref_df$id[[1]]
   expected_cell <- 1 - sum(Cn[1, ] * Rn[1, ])
   got_cell <- mat[mat$id == c_id, r_id, drop = TRUE]
-  testthat::expect_equal(as.numeric(got_cell), as.numeric(expected_cell), tolerance = 1e-10)
+  testthat::expect_equal(
+    as.numeric(got_cell),
+    as.numeric(expected_cell),
+    tolerance = 1e-10
+  )
 
   # Centroid column for first corpus row
   expected_col <- 1 - sum(Cn[1, ] * rc)
   got_col <- mat[mat$id == c_id, "centroid", drop = TRUE]
-  testthat::expect_equal(as.numeric(got_col), as.numeric(expected_col), tolerance = 1e-10)
+  testthat::expect_equal(
+    as.numeric(got_col),
+    as.numeric(expected_col),
+    tolerance = 1e-10
+  )
 
   # Centroid row for first reference column
   expected_row <- 1 - sum(cc * Rn[1, ])
   got_row <- mat[mat$id == "centroid", r_id, drop = TRUE]
-  testthat::expect_equal(as.numeric(got_row), as.numeric(expected_row), tolerance = 1e-10)
+  testthat::expect_equal(
+    as.numeric(got_row),
+    as.numeric(expected_row),
+    tolerance = 1e-10
+  )
 
   # Centroid-corner cell
   expected_corner <- 1 - sum(cc * rc)
   got_corner <- mat[mat$id == "centroid", "centroid", drop = TRUE]
-  testthat::expect_equal(as.numeric(got_corner), as.numeric(expected_corner), tolerance = 1e-10)
+  testthat::expect_equal(
+    as.numeric(got_corner),
+    as.numeric(expected_corner),
+    tolerance = 1e-10
+  )
 })
 
 testthat::test_that("score_reference_cosine preserves shape and applies linear/exponential transforms", {
@@ -295,7 +340,10 @@ testthat::test_that("score_reference_cosine preserves shape and applies linear/e
     reference_label = "reference",
     verbose = FALSE
   )
-  dist_df <- arrow::open_dataset(dist_dir, factory_options = list(exclude_invalid_files = TRUE)) |>
+  dist_df <- arrow::open_dataset(
+    dist_dir,
+    factory_options = list(exclude_invalid_files = TRUE)
+  ) |>
     dplyr::collect()
 
   score_lin <- openalexVectorComp::score_reference_cosine(
@@ -303,7 +351,10 @@ testthat::test_that("score_reference_cosine preserves shape and applies linear/e
     method = "linear",
     verbose = FALSE
   )
-  lin_df <- arrow::open_dataset(score_lin, factory_options = list(exclude_invalid_files = TRUE)) |>
+  lin_df <- arrow::open_dataset(
+    score_lin,
+    factory_options = list(exclude_invalid_files = TRUE)
+  ) |>
     dplyr::collect()
 
   testthat::expect_identical(names(lin_df), names(dist_df))
@@ -322,7 +373,10 @@ testthat::test_that("score_reference_cosine preserves shape and applies linear/e
     alpha = alpha,
     verbose = FALSE
   )
-  exp_df <- arrow::open_dataset(score_exp, factory_options = list(exclude_invalid_files = TRUE)) |>
+  exp_df <- arrow::open_dataset(
+    score_exp,
+    factory_options = list(exclude_invalid_files = TRUE)
+  ) |>
     dplyr::collect()
   testthat::expect_equal(
     as.numeric(exp_df[1, value_cols, drop = TRUE]),
@@ -337,7 +391,11 @@ testthat::test_that("score_reference_cosine validates schema and parameters", {
 
   bad_no_id <- file.path(td, "bad_no_id")
   dir.create(bad_no_id, recursive = TRUE, showWarnings = FALSE)
-  arrow::write_dataset(data.frame(a = 1:2), path = bad_no_id, format = "parquet")
+  arrow::write_dataset(
+    data.frame(a = 1:2),
+    path = bad_no_id,
+    format = "parquet"
+  )
   testthat::expect_error(
     openalexVectorComp::score_reference_cosine(bad_no_id, verbose = FALSE),
     "must contain an `id` column"
@@ -345,7 +403,11 @@ testthat::test_that("score_reference_cosine validates schema and parameters", {
 
   bad_no_vals <- file.path(td, "bad_no_vals")
   dir.create(bad_no_vals, recursive = TRUE, showWarnings = FALSE)
-  arrow::write_dataset(data.frame(id = c("A", "B")), path = bad_no_vals, format = "parquet")
+  arrow::write_dataset(
+    data.frame(id = c("A", "B")),
+    path = bad_no_vals,
+    format = "parquet"
+  )
   testthat::expect_error(
     openalexVectorComp::score_reference_cosine(bad_no_vals, verbose = FALSE),
     "must contain at least one distance column"
@@ -421,7 +483,9 @@ testthat::test_that("distance_ridge creates area_distance and score_ridge create
 
   testthat::expect_equal(sort(scores$id), sort(p$corpus_ids))
   testthat::expect_true(all(is.finite(scores$relevance_score)))
-  testthat::expect_true(all(scores$relevance_score >= 0 & scores$relevance_score <= 1))
+  testthat::expect_true(all(
+    scores$relevance_score >= 0 & scores$relevance_score <= 1
+  ))
 })
 
 testthat::test_that("distances joins prototype and ridge datasets by id", {
@@ -455,16 +519,29 @@ testthat::test_that("distances joins prototype and ridge datasets by id", {
     dplyr::arrange(id)
 
   testthat::expect_equal(joined$id, c("W2", "W3"))
-  testthat::expect_true(all(c("distance", "relevance_score") %in% names(joined)))
+  testthat::expect_true(all(
+    c("distance", "relevance_score") %in% names(joined)
+  ))
   testthat::expect_equal(joined$distance, c(0.4, -0.2))
   testthat::expect_equal(joined$relevance_score, c(0.8, 0.1))
 })
 
 # Small fixture writer: `emb` must contain id, label, V* (and optionally batch).
-write_label_embeddings <- function(dir, emb, partitioning = c("label", "batch")) {
+write_label_embeddings <- function(
+  dir,
+  emb,
+  partitioning = c("label", "batch")
+) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  if (!"batch" %in% names(emb)) emb$batch <- 1L
-  arrow::write_dataset(emb, path = dir, format = "parquet", partitioning = partitioning)
+  if (!"batch" %in% names(emb)) {
+    emb$batch <- 1L
+  }
+  arrow::write_dataset(
+    emb,
+    path = dir,
+    format = "parquet",
+    partitioning = partitioning
+  )
   dir
 }
 
@@ -479,16 +556,34 @@ small_ridge_emb <- function() {
 }
 
 testthat::test_that("distance_ridge and fit_ridge validate labels and regularization", {
-  testthat::expect_error(distance_ridge(tempdir(), reference_label = ""), "`reference_label` must be")
-  testthat::expect_error(distance_ridge(tempdir(), corpus_label = c("a", "b")), "`corpus_label` must be")
-  testthat::expect_error(distance_ridge(tempdir(), regularization = 0), "`regularization` must be")
-  testthat::expect_error(fit_ridge(tempdir(), reference_label = " ", output = tempfile()), "`reference_label` must be")
-  testthat::expect_error(fit_ridge(tempdir(), output = tempfile(), regularization = -1), "`regularization` must be")
+  testthat::expect_error(
+    distance_ridge(tempdir(), reference_label = ""),
+    "`reference_label` must be"
+  )
+  testthat::expect_error(
+    distance_ridge(tempdir(), corpus_label = c("a", "b")),
+    "`corpus_label` must be"
+  )
+  testthat::expect_error(
+    distance_ridge(tempdir(), regularization = 0),
+    "`regularization` must be"
+  )
+  testthat::expect_error(
+    fit_ridge(tempdir(), reference_label = " ", output = tempfile()),
+    "`reference_label` must be"
+  )
+  testthat::expect_error(
+    fit_ridge(tempdir(), output = tempfile(), regularization = -1),
+    "`regularization` must be"
+  )
 })
 
 testthat::test_that("distance_ridge reads a flat embeddings dir, names output from metadata and reuses a fit", {
   proj <- tempfile("ovc_ridge_flat_")
-  emb_dir <- write_label_embeddings(file.path(proj, "embeddings"), small_ridge_emb())
+  emb_dir <- write_label_embeddings(
+    file.path(proj, "embeddings"),
+    small_ridge_emb()
+  )
   backend_save(
     backend_config(provider = "hf", model = "org/flat-model"),
     fn = file.path(emb_dir, "embed_model.yaml")
@@ -500,7 +595,10 @@ testthat::test_that("distance_ridge reads a flat embeddings dir, names output fr
   txt <- paste(msgs, collapse = "")
   testthat::expect_match(txt, "Using embeddings from")
   testthat::expect_match(txt, "Saved reference-area fit to")
-  testthat::expect_match(txt, "Computing area distances for corpus label 'corpus'")
+  testthat::expect_match(
+    txt,
+    "Computing area distances for corpus label 'corpus'"
+  )
   testthat::expect_match(
     out,
     "distance_ridge/model_id=org_flat-model/corpus_label=corpus/reference_label=reference$"
@@ -511,14 +609,20 @@ testthat::test_that("distance_ridge reads a flat embeddings dir, names output fr
 
   fit_path <- file.path(proj, "ridge_fit.rds")
   testthat::expect_true(file.exists(fit_path))
-  first <- dplyr::collect(arrow::open_dataset(out, factory_options = list(exclude_invalid_files = TRUE)))
+  first <- dplyr::collect(arrow::open_dataset(
+    out,
+    factory_options = list(exclude_invalid_files = TRUE)
+  ))
   marker <- file.path(out, "stale.txt")
   file.create(marker)
 
   out2 <- distance_ridge(proj, fit_path = fit_path, verbose = FALSE)
   testthat::expect_identical(out2, out)
   testthat::expect_false(file.exists(marker))
-  second <- dplyr::collect(arrow::open_dataset(out2, factory_options = list(exclude_invalid_files = TRUE)))
+  second <- dplyr::collect(arrow::open_dataset(
+    out2,
+    factory_options = list(exclude_invalid_files = TRUE)
+  ))
   testthat::expect_equal(
     second$area_distance[order(second$id)],
     first$area_distance[order(first$id)]
@@ -532,7 +636,10 @@ testthat::test_that("distance_ridge reads a flat embeddings dir, names output fr
 
 testthat::test_that("distance_ridge falls back to legacy _tei_info.yaml metadata", {
   proj <- tempfile("ovc_ridge_legacy_")
-  emb_dir <- write_label_embeddings(file.path(proj, "embeddings"), small_ridge_emb())
+  emb_dir <- write_label_embeddings(
+    file.path(proj, "embeddings"),
+    small_ridge_emb()
+  )
   yaml::write_yaml(
     list(
       model = list(requested_id = "legacy/model"),
@@ -550,10 +657,17 @@ testthat::test_that("distance_ridge falls back to legacy _tei_info.yaml metadata
 
 testthat::test_that("distance_ridge rejects missing or invalid fits", {
   proj <- tempfile("ovc_ridge_fit_")
-  write_label_embeddings(file.path(proj, "embeddings", "model_id=m"), small_ridge_emb())
+  write_label_embeddings(
+    file.path(proj, "embeddings", "model_id=m"),
+    small_ridge_emb()
+  )
 
   testthat::expect_error(
-    distance_ridge(proj, fit_path = file.path(proj, "nope.rds"), verbose = FALSE),
+    distance_ridge(
+      proj,
+      fit_path = file.path(proj, "nope.rds"),
+      verbose = FALSE
+    ),
     "`fit_path` does not exist"
   )
   bad_fit <- file.path(proj, "bad.rds")
@@ -577,7 +691,10 @@ testthat::test_that("distance_ridge errors on bad corpus partitions", {
 
   dup_in_batch <- base
   dup_in_batch$id[6] <- "C1"
-  testthat::expect_error(run_with(dup_in_batch), "Duplicate ids found in corpus label partition\\.")
+  testthat::expect_error(
+    run_with(dup_in_batch),
+    "Duplicate ids found in corpus label partition\\."
+  )
 
   dup_across <- base
   dup_across$id[6] <- "C1"
@@ -586,7 +703,10 @@ testthat::test_that("distance_ridge errors on bad corpus partitions", {
 
   non_finite <- base
   non_finite$V1[6] <- NaN
-  testthat::expect_error(run_with(non_finite), "Non-finite embedding values found in corpus")
+  testthat::expect_error(
+    run_with(non_finite),
+    "Non-finite embedding values found in corpus"
+  )
 
   testthat::expect_error(
     run_with(base, corpus_label = "missing"),
@@ -603,12 +723,21 @@ testthat::test_that("fit_ridge handles degenerate reference sets", {
   }
   base <- small_ridge_emb()
 
-  testthat::expect_error(fit_with(base[, c("id", "label")]), "No embedding columns")
-  testthat::expect_error(fit_with(base, reference_label = "missing"), "No embeddings found for `reference_label")
+  testthat::expect_error(
+    fit_with(base[, c("id", "label")]),
+    "No embedding columns"
+  )
+  testthat::expect_error(
+    fit_with(base, reference_label = "missing"),
+    "No embeddings found for `reference_label"
+  )
 
   nf <- base
   nf$V2[1] <- Inf
-  testthat::expect_error(fit_with(nf), "Non-finite embedding values found in reference")
+  testthat::expect_error(
+    fit_with(nf),
+    "Non-finite embedding values found in reference"
+  )
 
   testthat::expect_warning(
     fit <- fit_with(base[c(1, 5), ]),
@@ -631,16 +760,32 @@ testthat::test_that("fit_ridge handles degenerate reference sets", {
 })
 
 testthat::test_that("distance_reference_cosine validates inputs and dataset shape", {
-  testthat::expect_error(distance_reference_cosine(tempdir(), corpus_label = ""), "`corpus_label` must be")
-  testthat::expect_error(distance_reference_cosine(tempdir(), reference_label = NA), "`reference_label` must be")
-  testthat::expect_error(distance_reference_cosine(tempdir(), max_cells = -1), "`max_cells` must be")
+  testthat::expect_error(
+    distance_reference_cosine(tempdir(), corpus_label = ""),
+    "`corpus_label` must be"
+  )
+  testthat::expect_error(
+    distance_reference_cosine(tempdir(), reference_label = NA),
+    "`reference_label` must be"
+  )
+  testthat::expect_error(
+    distance_reference_cosine(tempdir(), max_cells = -1),
+    "`max_cells` must be"
+  )
 
   proj <- tempfile("ovc_cos_shape_")
   mdir <- file.path(proj, "embeddings", "model_id=m")
   dir.create(mdir, recursive = TRUE)
-  arrow::write_parquet(data.frame(id = "A", V1 = 1), file.path(mdir, "x.parquet"))
+  arrow::write_parquet(
+    data.frame(id = "A", V1 = 1),
+    file.path(mdir, "x.parquet")
+  )
   testthat::expect_error(
-    distance_reference_cosine(proj, embeddings_dir = "model_id=m", verbose = FALSE),
+    distance_reference_cosine(
+      proj,
+      embeddings_dir = "model_id=m",
+      verbose = FALSE
+    ),
     "has no `label` partition"
   )
 
@@ -650,7 +795,11 @@ testthat::test_that("distance_reference_cosine validates inputs and dataset shap
     data.frame(id = c("A", "B"), x = 1, label = c("corpus", "reference"))
   )
   testthat::expect_error(
-    distance_reference_cosine(proj2, embeddings_dir = "model_id=m", verbose = FALSE),
+    distance_reference_cosine(
+      proj2,
+      embeddings_dir = "model_id=m",
+      verbose = FALSE
+    ),
     "No embedding columns"
   )
 })
@@ -659,7 +808,11 @@ testthat::test_that("distance_reference_cosine reports errors for each partition
   run_with <- function(emb) {
     proj <- tempfile("ovc_cos_bad_")
     write_label_embeddings(file.path(proj, "embeddings", "model_id=m"), emb)
-    distance_reference_cosine(proj, embeddings_dir = "model_id=m", verbose = FALSE)
+    distance_reference_cosine(
+      proj,
+      embeddings_dir = "model_id=m",
+      verbose = FALSE
+    )
   }
 
   testthat::expect_error(
@@ -667,15 +820,30 @@ testthat::test_that("distance_reference_cosine reports errors for each partition
     "No embeddings found for `reference_label"
   )
   testthat::expect_error(
-    run_with(data.frame(id = c("R1", "C1", "C1"), V1 = 1, V2 = 0, label = c("reference", "corpus", "corpus"))),
+    run_with(data.frame(
+      id = c("R1", "C1", "C1"),
+      V1 = 1,
+      V2 = 0,
+      label = c("reference", "corpus", "corpus")
+    )),
     "Duplicate ids found in corpus label partition"
   )
   testthat::expect_error(
-    run_with(data.frame(id = c("R1", "C1"), V1 = c(0, 1), V2 = 0, label = c("reference", "corpus"))),
+    run_with(data.frame(
+      id = c("R1", "C1"),
+      V1 = c(0, 1),
+      V2 = 0,
+      label = c("reference", "corpus")
+    )),
     "Reference partition contains zero-norm"
   )
   testthat::expect_error(
-    run_with(data.frame(id = c("R1", "C1", "C2"), V1 = c(1, 1, -1), V2 = 0, label = c("reference", "corpus", "corpus"))),
+    run_with(data.frame(
+      id = c("R1", "C1", "C2"),
+      V1 = c(1, 1, -1),
+      V2 = 0,
+      label = c("reference", "corpus", "corpus")
+    )),
     "Corpus centroid has zero norm"
   )
 })
@@ -684,14 +852,27 @@ testthat::test_that("distance_reference_cosine verbose run replaces previous out
   proj <- tempfile("ovc_cos_verbose_")
   write_label_embeddings(
     file.path(proj, "embeddings", "model_id=m"),
-    data.frame(id = c("R1", "C1"), V1 = c(1, 0), V2 = c(0, 1), label = c("reference", "corpus"))
+    data.frame(
+      id = c("R1", "C1"),
+      V1 = c(1, 0),
+      V2 = c(0, 1),
+      label = c("reference", "corpus")
+    )
   )
-  out <- distance_reference_cosine(proj, embeddings_dir = "model_id=m", verbose = FALSE)
+  out <- distance_reference_cosine(
+    proj,
+    embeddings_dir = "model_id=m",
+    verbose = FALSE
+  )
   marker <- file.path(out, "stale.txt")
   file.create(marker)
 
   msgs <- testthat::capture_messages(
-    out2 <- distance_reference_cosine(proj, embeddings_dir = "model_id=m", verbose = TRUE)
+    out2 <- distance_reference_cosine(
+      proj,
+      embeddings_dir = "model_id=m",
+      verbose = TRUE
+    )
   )
   txt <- paste(msgs, collapse = "")
   testthat::expect_match(txt, "Loading reference and corpus label partitions")
@@ -705,53 +886,86 @@ testthat::test_that("distance_reference_cosine verbose run replaces previous out
 
 testthat::test_that("score_ridge validates input and derives output dir", {
   testthat::expect_error(score_ridge(""), "`distance_parquet` must be")
-  testthat::expect_error(score_ridge(tempdir(), alpha = 0), "`alpha` must be a positive number")
+  testthat::expect_error(
+    score_ridge(tempdir(), alpha = 0),
+    "`alpha` must be a positive number"
+  )
 
   td <- tempfile("ovc_score_ridge_")
   dist_dir <- file.path(td, "dists")
   dir.create(dist_dir, recursive = TRUE)
-  arrow::write_parquet(data.frame(id = c("A", "B"), area_distance = c(0, 2)), file.path(dist_dir, "d.parquet"))
+  arrow::write_parquet(
+    data.frame(id = c("A", "B"), area_distance = c(0, 2)),
+    file.path(dist_dir, "d.parquet")
+  )
 
   testthat::expect_message(
     out <- score_ridge(dist_dir, alpha = 1, verbose = TRUE),
     "Wrote ridge scores for 2 rows"
   )
-  testthat::expect_identical(out, normalizePath(file.path(td, "score_ridge"), mustWork = FALSE))
+  testthat::expect_identical(
+    out,
+    normalizePath(file.path(td, "score_ridge"), mustWork = FALSE)
+  )
   sc <- dplyr::collect(arrow::open_dataset(out))
   sc <- sc[order(sc$id), ]
   testthat::expect_equal(sc$relevance_score, c(1, exp(-2)))
 
   bad_cols <- file.path(td, "badcols")
   dir.create(bad_cols)
-  arrow::write_parquet(data.frame(id = "A", d = 1), file.path(bad_cols, "d.parquet"))
-  testthat::expect_error(score_ridge(bad_cols, verbose = FALSE), "must contain columns `id` and `area_distance`")
+  arrow::write_parquet(
+    data.frame(id = "A", d = 1),
+    file.path(bad_cols, "d.parquet")
+  )
+  testthat::expect_error(
+    score_ridge(bad_cols, verbose = FALSE),
+    "must contain columns `id` and `area_distance`"
+  )
 
   nf <- file.path(td, "nonfinite")
   dir.create(nf)
-  arrow::write_parquet(data.frame(id = "A", area_distance = NaN), file.path(nf, "d.parquet"))
+  arrow::write_parquet(
+    data.frame(id = "A", area_distance = NaN),
+    file.path(nf, "d.parquet")
+  )
   testthat::expect_error(score_ridge(nf, verbose = FALSE), "non-finite values")
 
   empty <- file.path(td, "empty")
   dir.create(empty)
-  arrow::write_parquet(data.frame(id = character(), area_distance = numeric()), file.path(empty, "d.parquet"))
-  testthat::expect_error(score_ridge(empty, verbose = FALSE), "No rows found in distance dataset")
+  arrow::write_parquet(
+    data.frame(id = character(), area_distance = numeric()),
+    file.path(empty, "d.parquet")
+  )
+  testthat::expect_error(
+    score_ridge(empty, verbose = FALSE),
+    "No rows found in distance dataset"
+  )
 })
 
 testthat::test_that("score_reference_cosine derives default output dir and reports", {
   td <- tempfile("ovc_score_cos_")
   dist_dir <- file.path(td, "dists")
   dir.create(dist_dir, recursive = TRUE)
-  arrow::write_parquet(data.frame(id = c("A", "centroid"), R1 = c(0.25, 0.5)), file.path(dist_dir, "d.parquet"))
+  arrow::write_parquet(
+    data.frame(id = c("A", "centroid"), R1 = c(0.25, 0.5)),
+    file.path(dist_dir, "d.parquet")
+  )
 
   testthat::expect_message(
     out <- score_reference_cosine(dist_dir, verbose = TRUE),
     "Wrote reference cosine scores"
   )
-  testthat::expect_identical(out, normalizePath(file.path(td, "score_reference_cosine"), mustWork = FALSE))
+  testthat::expect_identical(
+    out,
+    normalizePath(file.path(td, "score_reference_cosine"), mustWork = FALSE)
+  )
   sc <- dplyr::collect(arrow::open_dataset(out))
   testthat::expect_equal(sc$R1[order(sc$id)], c(0.75, 0.5))
 
-  testthat::expect_error(score_reference_cosine(character()), "`distance_parquet` must be")
+  testthat::expect_error(
+    score_reference_cosine(character()),
+    "`distance_parquet` must be"
+  )
 })
 
 testthat::test_that("calibrate_threshold builds a grid, picks the best F1 and reports progress", {
@@ -767,8 +981,14 @@ testthat::test_that("calibrate_threshold builds a grid, picks the best F1 and re
       file.path(scores_dir, sprintf("part-%02d.parquet", i))
     )
   }
-  arrow::write_parquet(data.frame(id = "U1", score = NaN), file.path(scores_dir, "part-unlabeled.parquet"))
-  arrow::write_parquet(data.frame(id = character(), score = numeric()), file.path(scores_dir, "part-empty.parquet"))
+  arrow::write_parquet(
+    data.frame(id = "U1", score = NaN),
+    file.path(scores_dir, "part-unlabeled.parquet")
+  )
+  arrow::write_parquet(
+    data.frame(id = character(), score = numeric()),
+    file.path(scores_dir, "part-empty.parquet")
+  )
   labels_dir <- file.path(td, "labels")
   dir.create(labels_dir)
   arrow::write_parquet(
@@ -777,7 +997,14 @@ testthat::test_that("calibrate_threshold builds a grid, picks the best F1 and re
   )
 
   msgs <- testthat::capture_messages(
-    best <- calibrate_threshold(scores_dir, "score", labels_dir, n_thresholds = 11, batch_size = 1, verbose = TRUE)
+    best <- calibrate_threshold(
+      scores_dir,
+      "score",
+      labels_dir,
+      n_thresholds = 11,
+      batch_size = 1,
+      verbose = TRUE
+    )
   )
   txt <- paste(msgs, collapse = "")
   testthat::expect_match(txt, "First pass: computing score range")
@@ -798,21 +1025,37 @@ testthat::test_that("calibrate_threshold builds a grid, picks the best F1 and re
 
 testthat::test_that("distance functions use the only model and refuse to mix several", {
   p <- make_distance_test_project()
-  out <- openalexVectorComp::distance_reference_cosine(p$project_folder, verbose = FALSE)
+  out <- openalexVectorComp::distance_reference_cosine(
+    p$project_folder,
+    verbose = FALSE
+  )
   testthat::expect_match(out, p$model_part, fixed = TRUE)
 
-  emb <- arrow::open_dataset(file.path(p$project_folder, "embeddings", p$model_part),
-                             factory_options = list(exclude_invalid_files = TRUE)) |> dplyr::collect()
-  arrow::write_dataset(emb, file.path(p$project_folder, "embeddings", "model_id=other"),
-                       partitioning = c("label", "batch"))
+  emb <- arrow::open_dataset(
+    file.path(p$project_folder, "embeddings", p$model_part),
+    factory_options = list(exclude_invalid_files = TRUE)
+  ) |>
+    dplyr::collect()
+  arrow::write_dataset(
+    emb,
+    file.path(p$project_folder, "embeddings", "model_id=other"),
+    partitioning = c("label", "batch")
+  )
   testthat::expect_error(
-    openalexVectorComp::distance_reference_cosine(p$project_folder, verbose = FALSE),
+    openalexVectorComp::distance_reference_cosine(
+      p$project_folder,
+      verbose = FALSE
+    ),
     "Several models.*embeddings_dir"
   )
   testthat::expect_error(
     openalexVectorComp::distance_ridge(p$project_folder, verbose = FALSE),
     "Several models.*embeddings_dir"
   )
-  out <- openalexVectorComp::distance_ridge(p$project_folder, embeddings_dir = "model_id=other", verbose = FALSE)
+  out <- openalexVectorComp::distance_ridge(
+    p$project_folder,
+    embeddings_dir = "model_id=other",
+    verbose = FALSE
+  )
   testthat::expect_match(out, "model_id=other", fixed = TRUE)
 })

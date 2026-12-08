@@ -38,7 +38,9 @@
 
 .embedding_embed_texts_tei <- function(texts, backend) {
   info <- .embedding_info_tei(backend)
-  embed_url <- info$raw$server$embed_url %||% info$raw$embed_url %||% paste0(backend$base_url, "/embed")
+  embed_url <- info$raw$server$embed_url %||%
+    info$raw$embed_url %||%
+    paste0(backend$base_url, "/embed")
   max_batch <- as.integer(backend$max_batch_size %||% info$max_batch_size)
   starts <- .embedding_batch_starts(length(texts), max_batch)
   emb_list <- vector("list", length(starts))

@@ -14,11 +14,17 @@ batch_collect_openai <- function(
   label = "corpus",
   verbose = TRUE
 ) {
-  if (!is.list(backend) || is.null(backend$provider) || backend$provider != "openai") {
+  if (
+    !is.list(backend) ||
+      is.null(backend$provider) ||
+      backend$provider != "openai"
+  ) {
     stop("`backend` must be an OpenAI backend configuration.")
   }
   label <- trimws(as.character(label))
-  if (!nzchar(label)) stop("`label` must be non-empty.")
+  if (!nzchar(label)) {
+    stop("`label` must be non-empty.")
+  }
 
   state_file <- .ovc_openai_state_file(project_folder, label)
   if (!file.exists(state_file)) {
@@ -28,7 +34,10 @@ batch_collect_openai <- function(
   state_lock <- paste0(state_file, ".lock")
   lock_created <- .ovc_openai_lock_acquire(state_lock)
   if (!lock_created) {
-    stop("State lock exists. Another submit/collect may be running: ", state_lock)
+    stop(
+      "State lock exists. Another submit/collect may be running: ",
+      state_lock
+    )
   }
   on.exit(unlink(state_lock), add = TRUE)
 
@@ -43,7 +52,9 @@ batch_collect_openai <- function(
   emb_root <- file.path(project_folder, "embeddings")
   model_dir <- file.path(emb_root, paste0("model_id=", model_part))
   label_dir <- file.path(model_dir, paste0("label=", label_part))
-  if (!dir.exists(label_dir)) dir.create(label_dir, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(label_dir)) {
+    dir.create(label_dir, recursive = TRUE, showWarnings = FALSE)
+  }
 
   checked_jobs <- 0L
   completed_jobs <- 0L
@@ -102,7 +113,10 @@ batch_collect_openai <- function(
     batch_idx <- .ovc_next_embed_batch_index(label_dir)
     shard_dir <- file.path(label_dir, sprintf("batch=%d", batch_idx))
     dir.create(shard_dir, recursive = TRUE, showWarnings = FALSE)
-    shard_fn <- file.path(shard_dir, sprintf("embeddings-%05d.parquet", batch_idx))
+    shard_fn <- file.path(
+      shard_dir,
+      sprintf("embeddings-%05d.parquet", batch_idx)
+    )
     arrow::write_parquet(out, shard_fn)
 
     downloaded_jobs <- downloaded_jobs + 1L
@@ -113,7 +127,9 @@ batch_collect_openai <- function(
   }
 
   .ovc_openai_state_write(state_file, state)
-  if (downloaded_jobs > 0L) .ovc_prune_superseded_rows(label_dir)
+  if (downloaded_jobs > 0L) {
+    .ovc_prune_superseded_rows(label_dir)
+  }
 
   if (verbose) {
     if (downloaded_jobs == 0L) {

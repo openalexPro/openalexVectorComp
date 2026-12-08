@@ -11,13 +11,22 @@ testthat::test_that("backend_specter2_tei builds a TEI backend and validates inp
   testthat::expect_identical(b2$embed_url, "http://gpu-box:9001/embed")
   testthat::expect_identical(b2$model, "m")
 
-  testthat::expect_error(backend_specter2_tei(port = 0), "`port` must be a positive integer")
+  testthat::expect_error(
+    backend_specter2_tei(port = 0),
+    "`port` must be a positive integer"
+  )
   testthat::expect_error(
     suppressWarnings(backend_specter2_tei(port = "x")),
     "`port` must be a positive integer"
   )
-  testthat::expect_error(backend_specter2_tei(host = ""), "`host` must be a non-empty string")
-  testthat::expect_error(backend_specter2_tei(host = c("a", "b")), "`host` must be a non-empty string")
+  testthat::expect_error(
+    backend_specter2_tei(host = ""),
+    "`host` must be a non-empty string"
+  )
+  testthat::expect_error(
+    backend_specter2_tei(host = c("a", "b")),
+    "`host` must be a non-empty string"
+  )
 })
 
 testthat::test_that("backend_read handles flat embed_url, invalid and unknown YAML", {
@@ -43,15 +52,24 @@ testthat::test_that("backend_read handles flat embed_url, invalid and unknown YA
   cfg_hf <- backend_read(fn_hf)
   testthat::expect_identical(cfg_hf$embed_url, "https://example.test/custom")
   # Non-TEI providers keep their base_url.
-  testthat::expect_identical(cfg_hf$base_url, "https://router.huggingface.co/hf-inference")
+  testthat::expect_identical(
+    cfg_hf$base_url,
+    "https://router.huggingface.co/hf-inference"
+  )
 
   fn_scalar <- tempfile(fileext = ".yaml")
   writeLines("just a string", fn_scalar)
-  testthat::expect_error(backend_read(fn_scalar), "does not contain a valid YAML object")
+  testthat::expect_error(
+    backend_read(fn_scalar),
+    "does not contain a valid YAML object"
+  )
 
   fn_unknown <- tempfile(fileext = ".yaml")
   yaml::write_yaml(list(something = "else"), fn_unknown)
-  testthat::expect_error(backend_read(fn_unknown), "recognized backend configuration format")
+  testthat::expect_error(
+    backend_read(fn_unknown),
+    "recognized backend configuration format"
+  )
 })
 
 testthat::test_that("backend_save and backend_embed_texts validate backend objects", {
@@ -123,17 +141,26 @@ testthat::test_that("OpenAI backend posts model and input and parses data", {
   ovc_local_token("oa-tok")
   seen <- NULL
   httr2::local_mocked_responses(function(req) {
-    seen <<- list(url = httr2::req_get_url(req), body = httr2::req_get_body(req))
-    httr2::response_json(body = list(
-      object = "list",
-      data = list(
-        list(index = 0L, embedding = c(0.1, 0.2, 0.3)),
-        list(index = 1L, embedding = c(0.4, 0.5, 0.6))
+    seen <<- list(
+      url = httr2::req_get_url(req),
+      body = httr2::req_get_body(req)
+    )
+    httr2::response_json(
+      body = list(
+        object = "list",
+        data = list(
+          list(index = 0L, embedding = c(0.1, 0.2, 0.3)),
+          list(index = 1L, embedding = c(0.4, 0.5, 0.6))
+        )
       )
-    ))
+    )
   })
 
-  backend <- backend_config(provider = "openai", model = "text-embedding-3-large", retries = 0)
+  backend <- backend_config(
+    provider = "openai",
+    model = "text-embedding-3-large",
+    retries = 0
+  )
   out <- backend_embed_texts(c("x", "y"), backend)
 
   testthat::expect_equal(dim(out), c(2L, 3L))
@@ -162,7 +189,10 @@ testthat::test_that("OpenAI adapter handles alternative and malformed `data` sha
 
   # Already-extracted vectors are accepted as-is.
   out <- run_with(list(data = list(c(1, 2), c(3, 4))))
-  testthat::expect_equal(unname(out), matrix(c(1, 2, 3, 4), nrow = 2, byrow = TRUE))
+  testthat::expect_equal(
+    unname(out),
+    matrix(c(1, 2, 3, 4), nrow = 2, byrow = TRUE)
+  )
 
   testthat::expect_error(
     run_with(list(data = data.frame(index = 0:1, object = "embedding"))),
@@ -184,25 +214,34 @@ testthat::test_that("TEI backend probes /info and embeds via the server embed ur
     url <- httr2::req_get_url(req)
     calls <<- c(calls, url)
     if (grepl("/info$", url)) {
-      return(httr2::response_json(body = list(
-        model_id = "BAAI/bge-base",
-        served_model_name = "bge-served",
-        embedding_size = 2L,
-        max_client_batch_size = 2L
-      )))
+      return(httr2::response_json(
+        body = list(
+          model_id = "BAAI/bge-base",
+          served_model_name = "bge-served",
+          embedding_size = 2L,
+          max_client_batch_size = 2L
+        )
+      ))
     }
     n <- length(httr2::req_get_body(req)$inputs)
     httr2::response_json(body = lapply(seq_len(n), function(i) c(i, -i)))
   })
 
-  backend <- backend_config(provider = "tei", base_url = "http://tei.test:3000", retries = 0)
+  backend <- backend_config(
+    provider = "tei",
+    base_url = "http://tei.test:3000",
+    retries = 0
+  )
   info <- backend_info(backend)
   testthat::expect_identical(info$provider, "tei")
   testthat::expect_identical(info$model_id, "bge-served")
   testthat::expect_identical(info$dim, 2L)
   testthat::expect_identical(info$max_batch_size, 2L)
   testthat::expect_identical(info$raw$model$requested_id, "BAAI/bge-base")
-  testthat::expect_identical(info$raw$server$embed_url, "http://tei.test:3000/embed")
+  testthat::expect_identical(
+    info$raw$server$embed_url,
+    "http://tei.test:3000/embed"
+  )
 
   calls <- character()
   out <- backend_embed_texts(c("a", "b", "c"), backend)
@@ -219,10 +258,16 @@ testthat::test_that("TEI backend probes /info and embeds via the server embed ur
 })
 
 testthat::test_that("TEI info falls back to backend metadata when /info is unreachable", {
-  httr2::local_mocked_responses(function(req) httr2::response(status_code = 503L))
+  httr2::local_mocked_responses(function(req) {
+    httr2::response(status_code = 503L)
+  })
 
   with_model <- backend_info(
-    backend_config(provider = "tei", base_url = "http://tei.test", model = "my-model")
+    backend_config(
+      provider = "tei",
+      base_url = "http://tei.test",
+      model = "my-model"
+    )
   )
   testthat::expect_identical(with_model$model_id, "my-model")
   testthat::expect_true(is.na(with_model$dim))

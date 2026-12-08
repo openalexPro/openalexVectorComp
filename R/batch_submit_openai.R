@@ -73,20 +73,33 @@ batch_submit_openai <- function(
 
   state_file <- .ovc_openai_state_file(project_folder, label)
   state_lock <- paste0(state_file, ".lock")
-  work_root <- file.path(project_folder, "openai_batch", paste0("model_id=", model_part), paste0("label=", label_part))
+  work_root <- file.path(
+    project_folder,
+    "openai_batch",
+    paste0("model_id=", model_part),
+    paste0("label=", label_part)
+  )
 
   if (!dir.exists(project_folder)) {
     stop("`project_folder` does not exist: ", project_folder)
   }
 
   if (isTRUE(overwrite)) {
-    if (dir.exists(label_dir)) unlink(label_dir, recursive = TRUE)
-    if (dir.exists(work_root)) unlink(work_root, recursive = TRUE)
+    if (dir.exists(label_dir)) {
+      unlink(label_dir, recursive = TRUE)
+    }
+    if (dir.exists(work_root)) {
+      unlink(work_root, recursive = TRUE)
+    }
     if (file.exists(state_file)) unlink(state_file)
   }
 
-  if (!dir.exists(emb_root)) dir.create(emb_root, recursive = TRUE, showWarnings = FALSE)
-  if (!dir.exists(model_dir)) dir.create(model_dir, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(emb_root)) {
+    dir.create(emb_root, recursive = TRUE, showWarnings = FALSE)
+  }
+  if (!dir.exists(model_dir)) {
+    dir.create(model_dir, recursive = TRUE, showWarnings = FALSE)
+  }
 
   backend_meta <- backend
   backend_meta$model <- model_id
@@ -100,7 +113,10 @@ batch_submit_openai <- function(
   meta$openai_batch_max_job_bytes <- as.numeric(max_job_bytes)
   yaml::write_yaml(meta, meta_path)
 
-  corpus <- normalizePath(file.path(project_folder, corpus_name), mustWork = TRUE)
+  corpus <- normalizePath(
+    file.path(project_folder, corpus_name),
+    mustWork = TRUE
+  )
   ds <- arrow::open_dataset(corpus)
   req_cols <- c("id", "title", "abstract")
   missing <- setdiff(req_cols, names(ds))
@@ -109,9 +125,18 @@ batch_submit_openai <- function(
   }
   ds <- ds |> dplyr::select(dplyr::all_of(req_cols))
 
-  state <- .ovc_openai_state_read(state_file, model_id = model_id, backend = backend, label = label, corpus_name = corpus_name)
+  state <- .ovc_openai_state_read(
+    state_file,
+    model_id = model_id,
+    backend = backend,
+    label = label,
+    corpus_name = corpus_name
+  )
 
-  existing_hash <- .ovc_load_existing_hash(model_dir = model_dir, label_part = label_part)
+  existing_hash <- .ovc_load_existing_hash(
+    model_dir = model_dir,
+    label_part = label_part
+  )
   queued_ids <- .ovc_openai_state_active_custom_ids(state)
 
   prepared <- .ovc_prepare_corpus_rows(
@@ -125,7 +150,9 @@ batch_submit_openai <- function(
   )
 
   if (!nrow(prepared)) {
-    if (verbose) cli::cli_alert_info("No new/changed rows to submit.")
+    if (verbose) {
+      cli::cli_alert_info("No new/changed rows to submit.")
+    }
     return(invisible(list(
       state_file = state_file,
       model_dir = model_dir,
@@ -145,18 +172,29 @@ batch_submit_openai <- function(
   prepared <- split$prepared
 
   if (isTRUE(split$split_by_size) && verbose) {
-    cli::cli_alert_warning("Preflight split jobs by byte-size limits; submitting {length(split$jobs)} jobs.")
+    cli::cli_alert_warning(
+      "Preflight split jobs by byte-size limits; submitting {length(split$jobs)} jobs."
+    )
   }
 
   dir.create(work_root, recursive = TRUE, showWarnings = FALSE)
 
   lock_created <- .ovc_openai_lock_acquire(state_lock)
   if (!lock_created) {
-    stop("State lock exists. Another submit/collect may be running: ", state_lock)
+    stop(
+      "State lock exists. Another submit/collect may be running: ",
+      state_lock
+    )
   }
   on.exit(unlink(state_lock), add = TRUE)
 
-  state <- .ovc_openai_state_read(state_file, model_id = model_id, backend = backend, label = label, corpus_name = corpus_name)
+  state <- .ovc_openai_state_read(
+    state_file,
+    model_id = model_id,
+    backend = backend,
+    label = label,
+    corpus_name = corpus_name
+  )
 
   submitted_jobs <- 0L
   submitted_rows <- 0L
@@ -179,7 +217,10 @@ batch_submit_openai <- function(
     if (isTRUE(save_text) && "text" %in% names(job_df)) {
       manifest_cols <- c(manifest_cols, "text")
     }
-    extra_cols <- setdiff(names(job_df), c("request_line", "request_bytes", "custom_id", "id", "text_hash", "text"))
+    extra_cols <- setdiff(
+      names(job_df),
+      c("request_line", "request_bytes", "custom_id", "id", "text_hash", "text")
+    )
     manifest_cols <- c(manifest_cols, extra_cols)
     manifest <- job_df[, manifest_cols, drop = FALSE]
     arrow::write_parquet(manifest, manifest_path)
@@ -187,7 +228,11 @@ batch_submit_openai <- function(
     manifest_path_abs <- normalizePath(manifest_path, mustWork = FALSE)
 
     file_id <- .openai_batch_upload_file(backend, req_path)
-    batch <- .openai_batch_create(backend, input_file_id = file_id, completion_window = completion_window)
+    batch <- .openai_batch_create(
+      backend,
+      input_file_id = file_id,
+      completion_window = completion_window
+    )
 
     state$jobs[[length(state$jobs) + 1L]] <- list(
       job_id = as.character(batch$id),
@@ -214,7 +259,9 @@ batch_submit_openai <- function(
   .ovc_openai_state_write(state_file, state)
 
   if (verbose) {
-    cli::cli_alert_success("Submitted {submitted_jobs} OpenAI batch job(s) with {submitted_rows} row(s).")
+    cli::cli_alert_success(
+      "Submitted {submitted_jobs} OpenAI batch job(s) with {submitted_rows} row(s)."
+    )
   }
 
   invisible(list(

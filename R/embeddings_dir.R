@@ -14,8 +14,14 @@
     subs <- list.dirs(emb, full.names = TRUE, recursive = FALSE)
     subs <- subs[grepl("^model_id=", basename(subs))]
     if (length(subs) > 1) {
-      stop("Several models below ", emb, ": ", toString(basename(subs)),
-           ". Choose one with `embeddings_dir`.", call. = FALSE)
+      stop(
+        "Several models below ",
+        emb,
+        ": ",
+        toString(basename(subs)),
+        ". Choose one with `embeddings_dir`.",
+        call. = FALSE
+      )
     }
     path <- if (length(subs) == 1) subs[[1]] else emb
   }
@@ -26,7 +32,9 @@
     if (length(meta_path)) {
       meta <- try(backend_read(meta_path[[1]]), silent = TRUE)
       mid <- if (inherits(meta, "try-error")) NULL else meta$model
-      if (!is.null(mid) && nzchar(mid)) model_part <- paste0("model_id=", gsub("/", "_", mid, fixed = TRUE))
+      if (!is.null(mid) && nzchar(mid)) {
+        model_part <- paste0("model_id=", gsub("/", "_", mid, fixed = TRUE))
+      }
     }
   }
   list(path = path, model_part = model_part)

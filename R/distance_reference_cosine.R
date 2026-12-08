@@ -39,13 +39,26 @@ distance_reference_cosine <- function(
   max_cells = 5e7,
   verbose = TRUE
 ) {
-  if (!is.character(corpus_label) || length(corpus_label) != 1 || !nzchar(trimws(corpus_label))) {
+  if (
+    !is.character(corpus_label) ||
+      length(corpus_label) != 1 ||
+      !nzchar(trimws(corpus_label))
+  ) {
     stop("`corpus_label` must be a non-empty character string.")
   }
-  if (!is.character(reference_label) || length(reference_label) != 1 || !nzchar(trimws(reference_label))) {
+  if (
+    !is.character(reference_label) ||
+      length(reference_label) != 1 ||
+      !nzchar(trimws(reference_label))
+  ) {
     stop("`reference_label` must be a non-empty character string.")
   }
-  if (!is.numeric(max_cells) || length(max_cells) != 1 || !is.finite(max_cells) || max_cells <= 0) {
+  if (
+    !is.numeric(max_cells) ||
+      length(max_cells) != 1 ||
+      !is.finite(max_cells) ||
+      max_cells <= 0
+  ) {
     stop("`max_cells` must be a positive number.")
   }
 
@@ -79,7 +92,9 @@ distance_reference_cosine <- function(
   )
 
   if (!("label" %in% names(ds))) {
-    stop("Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`.")
+    stop(
+      "Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`."
+    )
   }
 
   vcols <- names(ds)
@@ -124,7 +139,11 @@ distance_reference_cosine <- function(
     stop(
       "Distance matrix would contain ",
       format(n_cells, scientific = FALSE, trim = TRUE),
-      " cells (", n_corpus + 1L, " x ", n_ref + 1L, "), exceeding `max_cells = ",
+      " cells (",
+      n_corpus + 1L,
+      " x ",
+      n_ref + 1L,
+      "), exceeding `max_cells = ",
       format(max_cells, scientific = FALSE, trim = TRUE),
       "`. Reduce label sizes or increase `max_cells`."
     )
@@ -135,11 +154,15 @@ distance_reference_cosine <- function(
 
   r_norms <- sqrt(rowSums(R^2))
   if (any(!is.finite(r_norms)) || any(r_norms <= 0)) {
-    stop("Reference partition contains zero-norm or non-finite vectors; cannot compute cosine values.")
+    stop(
+      "Reference partition contains zero-norm or non-finite vectors; cannot compute cosine values."
+    )
   }
   c_norms <- sqrt(rowSums(C^2))
   if (any(!is.finite(c_norms)) || any(c_norms <= 0)) {
-    stop("Corpus partition contains zero-norm or non-finite vectors; cannot compute cosine values.")
+    stop(
+      "Corpus partition contains zero-norm or non-finite vectors; cannot compute cosine values."
+    )
   }
 
   Rn <- R / r_norms
@@ -160,7 +183,13 @@ distance_reference_cosine <- function(
   corpus_centroid <- corpus_centroid / corpus_centroid_norm
 
   if (verbose) {
-    message("Computing cosine distance matrix for ", n_corpus, " corpus x ", n_ref, " reference vectors plus centroids...")
+    message(
+      "Computing cosine distance matrix for ",
+      n_corpus,
+      " corpus x ",
+      n_ref,
+      " reference vectors plus centroids..."
+    )
   }
 
   # Core block: rows corpus, columns reference
@@ -174,12 +203,19 @@ distance_reference_cosine <- function(
   colnames(out) <- as.character(ref_df$id)
   out$centroid <- as.numeric(d_c_to_ref_centroid)
   out <- cbind(
-    data.frame(id = as.character(corpus_df$id), stringsAsFactors = FALSE, check.names = FALSE),
+    data.frame(
+      id = as.character(corpus_df$id),
+      stringsAsFactors = FALSE,
+      check.names = FALSE
+    ),
     out
   )
 
   centroid_row <- as.data.frame(
-    as.list(c(as.numeric(d_corpus_centroid_to_r), as.numeric(d_centroid_centroid))),
+    as.list(c(
+      as.numeric(d_corpus_centroid_to_r),
+      as.numeric(d_centroid_centroid)
+    )),
     stringsAsFactors = FALSE,
     check.names = FALSE
   )

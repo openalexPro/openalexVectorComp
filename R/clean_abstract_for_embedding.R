@@ -53,8 +53,12 @@ clean_abstract_for_embedding <- function(
     balanced = list(min_chars = 80L, min_alpha_ratio = 0.55),
     strict = list(min_chars = 120L, min_alpha_ratio = 0.70)
   )
-  if (is.null(min_chars)) min_chars <- mode_defaults$min_chars
-  if (is.null(min_alpha_ratio)) min_alpha_ratio <- mode_defaults$min_alpha_ratio
+  if (is.null(min_chars)) {
+    min_chars <- mode_defaults$min_chars
+  }
+  if (is.null(min_alpha_ratio)) {
+    min_alpha_ratio <- mode_defaults$min_alpha_ratio
+  }
 
   if (is.null(placeholder_patterns)) {
     placeholder_patterns <- c(
@@ -113,7 +117,11 @@ clean_abstract_for_embedding <- function(
       a_l <- tolower(abs_clean[i])
       t_n <- nchar(t_l, type = "chars")
       if (t_n > 0L && startsWith(a_l, t_l)) {
-        rem <- substr(abs_clean[i], t_n + 1L, nchar(abs_clean[i], type = "chars"))
+        rem <- substr(
+          abs_clean[i],
+          t_n + 1L,
+          nchar(abs_clean[i], type = "chars")
+        )
         rem <- sub("^[\\s:;,.\\-]+", "", rem, perl = TRUE)
         abs_clean[i] <- normalize_text(rem)
       }
@@ -124,9 +132,12 @@ clean_abstract_for_embedding <- function(
   boiler_re <- safe_regex(boilerplate_patterns)
   html_re <- safe_regex(html_patterns)
 
-  is_placeholder <- nzchar(abs_clean) & grepl(placeholder_re, tolower(abs_clean), perl = TRUE)
-  has_boilerplate <- nzchar(abs_clean) & grepl(boiler_re, tolower(abs_clean), perl = TRUE)
-  has_html <- nzchar(abs_clean) & grepl(html_re, tolower(abs_clean), perl = TRUE)
+  is_placeholder <- nzchar(abs_clean) &
+    grepl(placeholder_re, tolower(abs_clean), perl = TRUE)
+  has_boilerplate <- nzchar(abs_clean) &
+    grepl(boiler_re, tolower(abs_clean), perl = TRUE)
+  has_html <- nzchar(abs_clean) &
+    grepl(html_re, tolower(abs_clean), perl = TRUE)
 
   n_chars <- nchar(abs_clean, type = "chars", allowNA = FALSE, keepNA = FALSE)
   alpha_chars <- nchar(gsub("[^[:alpha:]]", "", abs_clean), type = "chars")
@@ -143,15 +154,23 @@ clean_abstract_for_embedding <- function(
 
   discard_reason <- rep("", length(id))
   discard_reason[!abstract_raw_present] <- "missing_abstract"
-  discard_reason[abstract_raw_present & !nzchar(abs_clean)] <- "empty_after_clean"
+  discard_reason[
+    abstract_raw_present & !nzchar(abs_clean)
+  ] <- "empty_after_clean"
   discard_reason[is_placeholder] <- "placeholder"
   discard_reason[n_chars < as.integer(min_chars)] <- "too_short"
   discard_reason[alpha_ratio < as.numeric(min_alpha_ratio)] <- "low_alpha_ratio"
-  discard_reason[has_boilerplate & n_chars < as.integer(min_chars) * 2L] <- "boilerplate_short"
-  discard_reason[has_html & n_chars < as.integer(min_chars) * 2L] <- "html_artifact_short"
+  discard_reason[
+    has_boilerplate & n_chars < as.integer(min_chars) * 2L
+  ] <- "boilerplate_short"
+  discard_reason[
+    has_html & n_chars < as.integer(min_chars) * 2L
+  ] <- "html_artifact_short"
 
   title_ok <- nchar(title, type = "chars") >= 12L &
-    (nchar(gsub("[^[:alpha:]]", "", title), type = "chars") / pmax(nchar(gsub("\\s+", "", title), type = "chars"), 1L)) >= 0.6
+    (nchar(gsub("[^[:alpha:]]", "", title), type = "chars") /
+      pmax(nchar(gsub("\\s+", "", title), type = "chars"), 1L)) >=
+      0.6
 
   keep_title_only <- switch(
     no_abstract_policy,
@@ -162,7 +181,12 @@ clean_abstract_for_embedding <- function(
 
   text <- rep(NA_character_, length(id))
   with_abs <- !abstract_invalid & nzchar(abs_clean)
-  text[with_abs] <- paste0("Title: ", title[with_abs], "\nAbstract: ", abs_clean[with_abs])
+  text[with_abs] <- paste0(
+    "Title: ",
+    title[with_abs],
+    "\nAbstract: ",
+    abs_clean[with_abs]
+  )
   text[keep_title_only] <- paste0("Title: ", title[keep_title_only])
 
   out <- data.frame(

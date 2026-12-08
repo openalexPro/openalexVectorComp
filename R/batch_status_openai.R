@@ -13,8 +13,14 @@ batch_status_openai <- function(
   refresh_remote = TRUE
 ) {
   label <- trimws(as.character(label))
-  if (!nzchar(label)) stop("`label` must be non-empty.")
-  if (!is.logical(refresh_remote) || length(refresh_remote) != 1 || is.na(refresh_remote)) {
+  if (!nzchar(label)) {
+    stop("`label` must be non-empty.")
+  }
+  if (
+    !is.logical(refresh_remote) ||
+      length(refresh_remote) != 1 ||
+      is.na(refresh_remote)
+  ) {
     stop("`refresh_remote` must be TRUE or FALSE.")
   }
 
@@ -36,7 +42,10 @@ batch_status_openai <- function(
 
     for (i in seq_along(state$jobs)) {
       job <- state$jobs[[i]]
-      if (!nzchar(job$ingested_at %||% "") && !.ovc_openai_is_terminal(job$status %||% "")) {
+      if (
+        !nzchar(job$ingested_at %||% "") &&
+          !.ovc_openai_is_terminal(job$status %||% "")
+      ) {
         remote <- .openai_batch_get(backend, job$job_id)
         state$jobs[[i]] <- .ovc_openai_job_update_from_remote(job, remote)
       }

@@ -38,16 +38,25 @@ backend_config <- function(
     }
   }
 
-  cfg <- switch(provider,
+  cfg <- switch(
+    provider,
     hf = list(
       provider = "hf",
-      base_url = if (is.null(base_url)) "https://router.huggingface.co/hf-inference" else base_url,
+      base_url = if (is.null(base_url)) {
+        "https://router.huggingface.co/hf-inference"
+      } else {
+        base_url
+      },
       model = if (is.null(model)) "BAAI/bge-small-en-v1.5" else model,
       embed_url = NULL
     ),
     openai = list(
       provider = "openai",
-      base_url = if (is.null(base_url)) "https://api.openai.com/v1" else base_url,
+      base_url = if (is.null(base_url)) {
+        "https://api.openai.com/v1"
+      } else {
+        base_url
+      },
       model = if (is.null(model)) "text-embedding-3-small" else model,
       embed_url = NULL
     ),
@@ -102,8 +111,8 @@ backend_specter2_tei <- function(
   }
   backend_config(
     provider = "tei",
-    tei_url  = sprintf("http://%s:%d/embed", host, port),
-    model    = model
+    tei_url = sprintf("http://%s:%d/embed", host, port),
+    model = model
   )
 }
 
@@ -120,7 +129,8 @@ backend_info <- function(backend = backend_config()) {
   if (!is.list(backend) || is.null(backend$provider)) {
     stop("`backend` must be a configuration object from backend_config().")
   }
-  switch(backend$provider,
+  switch(
+    backend$provider,
     hf = .embedding_info_hf(backend),
     openai = .embedding_info_openai(backend),
     tei = .embedding_info_tei(backend),
@@ -156,7 +166,8 @@ backend_embed_texts <- function(
   if (!is.list(backend) || is.null(backend$provider)) {
     stop("`backend` must be a configuration object from backend_config().")
   }
-  switch(backend$provider,
+  switch(
+    backend$provider,
     hf = .embedding_embed_texts_hf(texts, backend),
     openai = .embedding_embed_texts_openai(texts, backend),
     tei = .embedding_embed_texts_tei(texts, backend),
@@ -293,14 +304,20 @@ backend_save <- function(
 # the keyring entry named by the `api_key` setting. "" means: no key.
 .ovc_key <- function() {
   k <- .ovc_state$api_key
-  if (!is.null(k)) return(if (nzchar(k)) k)
+  if (!is.null(k)) {
+    return(if (nzchar(k)) k)
+  }
   openalexEcosystemCore::eco_key("openalexVectorComp")
 }
 
 # Use `key` (`NULL`: no key) until the frame `env` exits.
 .local_api_key <- function(key, env = parent.frame()) {
   old <- .ovc_state$api_key
-  do.call(base::on.exit, list(bquote(.ovc_state$api_key <- .(old)), add = TRUE, after = FALSE), envir = env)
+  do.call(
+    base::on.exit,
+    list(bquote(.ovc_state$api_key <- .(old)), add = TRUE, after = FALSE),
+    envir = env
+  )
   .ovc_state$api_key <- key %||% ""
   invisible()
 }
@@ -332,4 +349,3 @@ backend_save <- function(
   }
   seq.int(1L, n, by = by)
 }
-

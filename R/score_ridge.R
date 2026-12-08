@@ -20,10 +20,16 @@ score_ridge <- function(
   alpha = 0.5,
   verbose = TRUE
 ) {
-  if (!is.character(distance_parquet) || length(distance_parquet) != 1 || !nzchar(trimws(distance_parquet))) {
+  if (
+    !is.character(distance_parquet) ||
+      length(distance_parquet) != 1 ||
+      !nzchar(trimws(distance_parquet))
+  ) {
     stop("`distance_parquet` must be a non-empty character string.")
   }
-  if (!is.numeric(alpha) || length(alpha) != 1 || !is.finite(alpha) || alpha <= 0) {
+  if (
+    !is.numeric(alpha) || length(alpha) != 1 || !is.finite(alpha) || alpha <= 0
+  ) {
     stop("`alpha` must be a positive number.")
   }
 
@@ -31,7 +37,12 @@ score_ridge <- function(
 
   if (is.null(output)) {
     if (grepl("distance_ridge", distance_parquet, fixed = TRUE)) {
-      output <- sub("distance_ridge", "score_ridge", distance_parquet, fixed = TRUE)
+      output <- sub(
+        "distance_ridge",
+        "score_ridge",
+        distance_parquet,
+        fixed = TRUE
+      )
     } else {
       output <- file.path(dirname(distance_parquet), "score_ridge")
     }
@@ -65,10 +76,14 @@ score_ridge <- function(
   n_scored <- 0L
   repeat {
     batch <- reader$read_next_batch()
-    if (is.null(batch)) break
+    if (is.null(batch)) {
+      break
+    }
 
     df <- as.data.frame(batch, stringsAsFactors = FALSE)
-    if (!nrow(df)) next
+    if (!nrow(df)) {
+      next
+    }
     if (any(!is.finite(df$area_distance))) {
       stop("`area_distance` contains non-finite values.")
     }
@@ -81,10 +96,19 @@ score_ridge <- function(
     )
 
     idx <- idx + 1L
-    batch_id <- if ("batch" %in% names(df)) as.character(df$batch[[1]]) else as.character(idx)
+    batch_id <- if ("batch" %in% names(df)) {
+      as.character(df$batch[[1]])
+    } else {
+      as.character(idx)
+    }
     shard_dir <- file.path(output, sprintf("batch=%s", batch_id))
-    if (!dir.exists(shard_dir)) dir.create(shard_dir, recursive = TRUE)
-    arrow::write_parquet(out_df, file.path(shard_dir, sprintf("ridge-score-%05d.parquet", idx)))
+    if (!dir.exists(shard_dir)) {
+      dir.create(shard_dir, recursive = TRUE)
+    }
+    arrow::write_parquet(
+      out_df,
+      file.path(shard_dir, sprintf("ridge-score-%05d.parquet", idx))
+    )
     n_scored <- n_scored + nrow(out_df)
   }
 

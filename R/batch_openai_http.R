@@ -37,7 +37,10 @@
   res <- .embedding_with_retry(backend, function() {
     resp <- httr2::req_perform(req)
     status <- httr2::resp_status(resp)
-    body <- try(httr2::resp_body_json(resp, simplifyVector = TRUE), silent = TRUE)
+    body <- try(
+      httr2::resp_body_json(resp, simplifyVector = TRUE),
+      silent = TRUE
+    )
     if (status >= 400L) {
       msg <- ""
       if (!inherits(body, "try-error") && is.list(body)) {
@@ -48,7 +51,9 @@
         if (inherits(msg, "try-error")) msg <- ""
       }
       stop(
-        "OpenAI file upload failed (HTTP ", status, "). ",
+        "OpenAI file upload failed (HTTP ",
+        status,
+        "). ",
         if (nzchar(msg)) msg else "No error body returned."
       )
     }
@@ -64,7 +69,11 @@
   as.character(res$id)
 }
 
-.openai_batch_create <- function(backend, input_file_id, completion_window = "24h") {
+.openai_batch_create <- function(
+  backend,
+  input_file_id,
+  completion_window = "24h"
+) {
   req <- .openai_batch_request(backend, "/batches", method = "POST") |>
     httr2::req_body_json(list(
       input_file_id = input_file_id,
@@ -83,14 +92,22 @@
 }
 
 .openai_batch_get <- function(backend, job_id) {
-  req <- .openai_batch_request(backend, paste0("/batches/", job_id), method = "GET")
+  req <- .openai_batch_request(
+    backend,
+    paste0("/batches/", job_id),
+    method = "GET"
+  )
   .embedding_with_retry(backend, function() {
     httr2::req_perform(req) |> httr2::resp_body_json(simplifyVector = TRUE)
   })
 }
 
 .openai_batch_download_file <- function(backend, file_id, dest) {
-  req <- .openai_batch_request(backend, paste0("/files/", file_id, "/content"), method = "GET")
+  req <- .openai_batch_request(
+    backend,
+    paste0("/files/", file_id, "/content"),
+    method = "GET"
+  )
   .embedding_with_retry(backend, function() {
     httr2::req_perform(req) |> httr2::resp_body_raw()
   }) -> raw

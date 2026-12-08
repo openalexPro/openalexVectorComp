@@ -30,13 +30,26 @@ distance_ridge <- function(
   verbose = TRUE,
   embeddings_dir = NULL
 ) {
-  if (!is.character(reference_label) || length(reference_label) != 1 || !nzchar(trimws(reference_label))) {
+  if (
+    !is.character(reference_label) ||
+      length(reference_label) != 1 ||
+      !nzchar(trimws(reference_label))
+  ) {
     stop("`reference_label` must be a non-empty character string.")
   }
-  if (!is.character(corpus_label) || length(corpus_label) != 1 || !nzchar(trimws(corpus_label))) {
+  if (
+    !is.character(corpus_label) ||
+      length(corpus_label) != 1 ||
+      !nzchar(trimws(corpus_label))
+  ) {
     stop("`corpus_label` must be a non-empty character string.")
   }
-  if (!is.numeric(regularization) || length(regularization) != 1 || !is.finite(regularization) || regularization <= 0) {
+  if (
+    !is.numeric(regularization) ||
+      length(regularization) != 1 ||
+      !is.finite(regularization) ||
+      regularization <= 0
+  ) {
     stop("`regularization` must be a positive number.")
   }
 
@@ -57,7 +70,9 @@ distance_ridge <- function(
   )
 
   if (!("label" %in% names(ds))) {
-    stop("Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`.")
+    stop(
+      "Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`."
+    )
   }
 
   vcols <- names(ds)
@@ -149,20 +164,36 @@ distance_ridge <- function(
 
   repeat {
     batch <- reader$read_next_batch()
-    if (is.null(batch)) break
+    if (is.null(batch)) {
+      break
+    }
 
     df <- as.data.frame(batch, stringsAsFactors = FALSE)
-    df <- df[df$label == corpus_label, c("id", vcols, intersect("batch", names(df))), drop = FALSE]
-    if (!nrow(df)) next
+    df <- df[
+      df$label == corpus_label,
+      c("id", vcols, intersect("batch", names(df))),
+      drop = FALSE
+    ]
+    if (!nrow(df)) {
+      next
+    }
 
     if (anyDuplicated(df$id)) {
       stop("Duplicate ids found in corpus label partition.")
     }
-    dup_global <- vapply(df$id, exists, logical(1), envir = seen_ids, inherits = FALSE)
+    dup_global <- vapply(
+      df$id,
+      exists,
+      logical(1),
+      envir = seen_ids,
+      inherits = FALSE
+    )
     if (any(dup_global)) {
       stop("Duplicate ids found in corpus label partition across batches.")
     }
-    for (idv in df$id) assign(idv, TRUE, envir = seen_ids)
+    for (idv in df$id) {
+      assign(idv, TRUE, envir = seen_ids)
+    }
 
     X <- as.matrix(df[, vcols, drop = FALSE])
     if (any(!is.finite(X))) {
@@ -178,10 +209,19 @@ distance_ridge <- function(
     )
 
     idx <- idx + 1L
-    batch_id <- if ("batch" %in% names(df)) as.character(df$batch[[1]]) else as.character(idx)
+    batch_id <- if ("batch" %in% names(df)) {
+      as.character(df$batch[[1]])
+    } else {
+      as.character(idx)
+    }
     shard_dir <- file.path(out_model_dir, sprintf("batch=%s", batch_id))
-    if (!dir.exists(shard_dir)) dir.create(shard_dir, recursive = TRUE)
-    arrow::write_parquet(out_df, file.path(shard_dir, sprintf("ridge-area-%05d.parquet", idx)))
+    if (!dir.exists(shard_dir)) {
+      dir.create(shard_dir, recursive = TRUE)
+    }
+    arrow::write_parquet(
+      out_df,
+      file.path(shard_dir, sprintf("ridge-area-%05d.parquet", idx))
+    )
 
     scored_rows <- scored_rows + nrow(out_df)
   }
@@ -223,10 +263,19 @@ fit_ridge <- function(
   regularization = 1e-6,
   verbose = TRUE
 ) {
-  if (!is.character(reference_label) || length(reference_label) != 1 || !nzchar(trimws(reference_label))) {
+  if (
+    !is.character(reference_label) ||
+      length(reference_label) != 1 ||
+      !nzchar(trimws(reference_label))
+  ) {
     stop("`reference_label` must be a non-empty character string.")
   }
-  if (!is.numeric(regularization) || length(regularization) != 1 || !is.finite(regularization) || regularization <= 0) {
+  if (
+    !is.numeric(regularization) ||
+      length(regularization) != 1 ||
+      !is.finite(regularization) ||
+      regularization <= 0
+  ) {
     stop("`regularization` must be a positive number.")
   }
 
@@ -238,7 +287,9 @@ fit_ridge <- function(
   )
 
   if (!("label" %in% names(ds))) {
-    stop("Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`.")
+    stop(
+      "Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`."
+    )
   }
 
   vcols <- names(ds)
@@ -278,7 +329,9 @@ fit_ridge <- function(
   Sigma_reg <- Sigma + diag(regularization, nrow = d, ncol = d)
   Sigma_inv <- try(solve(Sigma_reg), silent = TRUE)
   if (inherits(Sigma_inv, "try-error") || any(!is.finite(Sigma_inv))) {
-    stop("Could not invert regularized covariance matrix; increase `regularization`.")
+    stop(
+      "Could not invert regularized covariance matrix; increase `regularization`."
+    )
   }
 
   fit <- list(

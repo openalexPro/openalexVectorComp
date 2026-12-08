@@ -86,7 +86,10 @@ testthat::test_that("HF pipeline covers corpus embed, distance scoring, and cali
   testthat::expect_true(dir.exists(out_proto))
   proto_file <- file.path(out_proto, "pairwise-cosine.parquet")
   testthat::expect_true(file.exists(proto_file))
-  testthat::expect_false(file.exists(file.path(out_proto, "centroid-cosine.parquet")))
+  testthat::expect_false(file.exists(file.path(
+    out_proto,
+    "centroid-cosine.parquet"
+  )))
   proto <- arrow::read_parquet(proto_file)
   testthat::expect_true("id" %in% names(proto))
   testthat::expect_true("centroid" %in% names(proto))
