@@ -196,7 +196,7 @@ distance_ridge <- function(
     }
 
     X <- as.matrix(df[, vcols, drop = FALSE])
-    if (any(!is.finite(X))) {
+    if (!all(is.finite(X))) {
       stop("Non-finite embedding values found in corpus label partition.")
     }
 
@@ -309,7 +309,7 @@ fit_ridge <- function(
   }
 
   X <- as.matrix(df[, vcols, drop = FALSE])
-  if (any(!is.finite(X))) {
+  if (!all(is.finite(X))) {
     stop("Non-finite embedding values found in reference label partition.")
   }
 
@@ -328,7 +328,7 @@ fit_ridge <- function(
 
   Sigma_reg <- Sigma + diag(regularization, nrow = d, ncol = d)
   Sigma_inv <- try(solve(Sigma_reg), silent = TRUE)
-  if (inherits(Sigma_inv, "try-error") || any(!is.finite(Sigma_inv))) {
+  if (inherits(Sigma_inv, "try-error") || !all(is.finite(Sigma_inv))) {
     stop(
       "Could not invert regularized covariance matrix; increase `regularization`."
     )

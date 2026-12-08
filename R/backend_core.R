@@ -42,27 +42,19 @@ backend_config <- function(
     provider,
     hf = list(
       provider = "hf",
-      base_url = if (is.null(base_url)) {
-        "https://router.huggingface.co/hf-inference"
-      } else {
-        base_url
-      },
-      model = if (is.null(model)) "BAAI/bge-small-en-v1.5" else model,
+      base_url = base_url %||% "https://router.huggingface.co/hf-inference",
+      model = model %||% "BAAI/bge-small-en-v1.5",
       embed_url = NULL
     ),
     openai = list(
       provider = "openai",
-      base_url = if (is.null(base_url)) {
-        "https://api.openai.com/v1"
-      } else {
-        base_url
-      },
-      model = if (is.null(model)) "text-embedding-3-small" else model,
+      base_url = base_url %||% "https://api.openai.com/v1",
+      model = model %||% "text-embedding-3-small",
       embed_url = NULL
     ),
     tei = list(
       provider = "tei",
-      base_url = if (is.null(base_url)) "http://localhost:3000" else base_url,
+      base_url = base_url %||% "http://localhost:3000",
       model = model,
       embed_url = NULL
     )
@@ -330,7 +322,7 @@ backend_save <- function(
     return(as.matrix(x))
   }
   if (is.list(x) && length(x) && is.numeric(x[[1]])) {
-    lens <- vapply(x, length, integer(1))
+    lens <- lengths(x)
     if (length(unique(lens)) != 1L) {
       stop("Backend returned vectors of inconsistent length.")
     }

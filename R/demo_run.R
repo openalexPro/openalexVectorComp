@@ -350,7 +350,7 @@ demo_finalize_openai_batch <- function(
 
   backend <- backend_read(backend_yaml)
   provider <- tolower(as.character(
-    if (is.null(backend$provider)) "" else backend$provider
+    backend$provider %||% ""
   ))
   if (!identical(provider, "openai")) {
     stop("`demo_backend.yaml` must configure provider = 'openai'.")
@@ -538,7 +538,7 @@ demo_finalize_openai_batch <- function(
     stop("Batch embeddings are empty for label `", batch_label, "`.")
   }
 
-  vcols <- grep("^V[0-9]+$", names(direct_df), value = TRUE)
+  vcols <- grepv("^V[0-9]+$", names(direct_df))
   vcols <- vcols[vcols %in% names(batch_df)]
   if (!length(vcols)) {
     stop("Could not find common embedding columns (V1..Vd) for comparison.")

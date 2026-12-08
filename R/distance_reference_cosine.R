@@ -153,13 +153,13 @@ distance_reference_cosine <- function(
   C <- as.matrix(corpus_df[, vcols, drop = FALSE])
 
   r_norms <- sqrt(rowSums(R^2))
-  if (any(!is.finite(r_norms)) || any(r_norms <= 0)) {
+  if (!all(is.finite(r_norms)) || any(r_norms <= 0)) {
     stop(
       "Reference partition contains zero-norm or non-finite vectors; cannot compute cosine values."
     )
   }
   c_norms <- sqrt(rowSums(C^2))
-  if (any(!is.finite(c_norms)) || any(c_norms <= 0)) {
+  if (!all(is.finite(c_norms)) || any(c_norms <= 0)) {
     stop(
       "Corpus partition contains zero-norm or non-finite vectors; cannot compute cosine values."
     )

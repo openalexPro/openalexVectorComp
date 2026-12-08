@@ -84,7 +84,7 @@ score_ridge <- function(
     if (!nrow(df)) {
       next
     }
-    if (any(!is.finite(df$area_distance))) {
+    if (!all(is.finite(df$area_distance))) {
       stop("`area_distance` contains non-finite values.")
     }
 
