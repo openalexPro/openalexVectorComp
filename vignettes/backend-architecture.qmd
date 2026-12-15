@@ -75,7 +75,7 @@ sequenceDiagram
   participant API as embedding_endpoint
   participant FS as parquet_output
 
-  User->>embed_corpus: embed_corpus(project_dir, backend=...)
+  User->>embed_corpus: embed_corpus(project_folder, backend=...)
   embed_corpus->>Core: backend_config(...) (if backend is NULL)
   embed_corpus->>Core: backend_info(backend)
   embed_corpus->>FS: Load existing hashes (id + text_hash)
@@ -135,13 +135,14 @@ All provider adapters should follow these rules:
 
 # Authentication Model
 
-The backend layer uses one environment variable:
+The backend layer reads one token with
+`openalexEcosystemCore::eco_key("openalexVectorComp")`: the key in the keyring
+entry named by the `api_key` setting (default `"API_embedding"`; change it with
+`openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "<entry>")`).
 
-- `OVC_API_TOKEN`
+When a key is found, requests include:
 
-When set, requests include:
-
-- `Authorization: Bearer <OVC_API_TOKEN>`
+- `Authorization: Bearer <token>`
 
 This keeps auth handling provider-agnostic.
 
@@ -295,7 +296,8 @@ flowchart TB
 
 ## 401 / 403 from provider API
 
-- Check `OVC_API_TOKEN`.
+- Check the key in the keyring entry named by
+  `openalexEcosystemCore::eco_get("openalexVectorComp", "api_key")`.
 - Verify token scope for the selected provider/model.
 
 ## Row mismatch errors

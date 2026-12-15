@@ -18,3 +18,5 @@
 ^_site$
 ^CITATION\.cff$
 ^\.zenodo\.json$
+^air\.toml$
+^jarl\.toml$

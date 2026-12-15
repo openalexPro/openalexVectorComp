@@ -1,6 +1,6 @@
 #' Collect completed OpenAI batch embedding jobs
 #'
-#' @param project_dir Project root directory.
+#' @param project_folder Project root directory.
 #' @param backend Backend configuration from [backend_config()]. Must
 #'   use `provider = "openai"`.
 #' @param label Embedding label partition to collect into.
@@ -9,18 +9,24 @@
 #' @return Invisibly returns a list with collection summary.
 #' @export
 batch_collect_openai <- function(
-  project_dir,
+  project_folder,
   backend = backend_config(provider = "openai"),
   label = "corpus",
   verbose = TRUE
 ) {
-  if (!is.list(backend) || is.null(backend$provider) || backend$provider != "openai") {
+  if (
+    !is.list(backend) ||
+      is.null(backend$provider) ||
+      backend$provider != "openai"
+  ) {
     stop("`backend` must be an OpenAI backend configuration.")
   }
   label <- trimws(as.character(label))
-  if (!nzchar(label)) stop("`label` must be non-empty.")
+  if (!nzchar(label)) {
+    stop("`label` must be non-empty.")
+  }
 
-  state_file <- .ovc_openai_state_file(project_dir, label)
+  state_file <- .ovc_openai_state_file(project_folder, label)
   if (!file.exists(state_file)) {
     stop("No OpenAI batch state found for label `", label, "`: ", state_file)
   }
@@ -28,22 +34,27 @@ batch_collect_openai <- function(
   state_lock <- paste0(state_file, ".lock")
   lock_created <- .ovc_openai_lock_acquire(state_lock)
   if (!lock_created) {
-    stop("State lock exists. Another submit/collect may be running: ", state_lock)
+    stop(
+      "State lock exists. Another submit/collect may be running: ",
+      state_lock
+    )
   }
   on.exit(unlink(state_lock), add = TRUE)
 
   state <- .ovc_openai_state_read(state_file)
-  model_id <- .ovc_or(state$model_id, backend$model)
+  model_id <- state$model_id %||% backend$model
   if (is.null(model_id) || !nzchar(model_id)) {
     stop("Could not determine model id from state/backend.")
   }
   model_part <- gsub("/", "_", model_id, fixed = TRUE)
   label_part <- gsub("/", "_", label, fixed = TRUE)
 
-  emb_root <- file.path(project_dir, "embeddings")
+  emb_root <- file.path(project_folder, "embeddings")
   model_dir <- file.path(emb_root, paste0("model_id=", model_part))
   label_dir <- file.path(model_dir, paste0("label=", label_part))
-  if (!dir.exists(label_dir)) dir.create(label_dir, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(label_dir)) {
+    dir.create(label_dir, recursive = TRUE, showWarnings = FALSE)
+  }
 
   checked_jobs <- 0L
   completed_jobs <- 0L
@@ -54,7 +65,7 @@ batch_collect_openai <- function(
 
   for (i in seq_along(state$jobs)) {
     job <- state$jobs[[i]]
-    if (nzchar(.ovc_or(job$ingested_at, ""))) {
+    if (nzchar(job$ingested_at %||% "")) {
       next
     }
 
@@ -62,7 +73,7 @@ batch_collect_openai <- function(
     remote <- .openai_batch_get(backend, job$job_id)
     job <- .ovc_openai_job_update_from_remote(job, remote)
 
-    status <- tolower(.ovc_or(job$status, ""))
+    status <- tolower(job$status %||% "")
     if (.ovc_openai_is_terminal(status) && status != "completed") {
       failed_jobs <- failed_jobs + 1L
       state$jobs[[i]] <- job
@@ -76,7 +87,7 @@ batch_collect_openai <- function(
 
     completed_jobs <- completed_jobs + 1L
 
-    output_file_id <- .ovc_or(job$output_file_id, "")
+    output_file_id <- job$output_file_id %||% ""
     if (!nzchar(output_file_id)) {
       job$error_message <- "Completed job has no output_file_id."
       state$jobs[[i]] <- job
@@ -102,7 +113,10 @@ batch_collect_openai <- function(
     batch_idx <- .ovc_next_embed_batch_index(label_dir)
     shard_dir <- file.path(label_dir, sprintf("batch=%d", batch_idx))
     dir.create(shard_dir, recursive = TRUE, showWarnings = FALSE)
-    shard_fn <- file.path(shard_dir, sprintf("embeddings-%05d.parquet", batch_idx))
+    shard_fn <- file.path(
+      shard_dir,
+      sprintf("embeddings-%05d.parquet", batch_idx)
+    )
     arrow::write_parquet(out, shard_fn)
 
     downloaded_jobs <- downloaded_jobs + 1L
@@ -113,7 +127,9 @@ batch_collect_openai <- function(
   }
 
   .ovc_openai_state_write(state_file, state)
-  if (downloaded_jobs > 0L) .ovc_prune_superseded_rows(label_dir)
+  if (downloaded_jobs > 0L) {
+    .ovc_prune_superseded_rows(label_dir)
+  }
 
   if (verbose) {
     if (downloaded_jobs == 0L) {

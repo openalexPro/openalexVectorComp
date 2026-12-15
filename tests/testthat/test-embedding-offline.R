@@ -33,8 +33,14 @@ testthat::test_that("embed_texts forwards to embedding backend adapter", {
 
 testthat::test_that("HF/OpenAI/TEI adapter embedding functions handle batching", {
   hf_fun <- getFromNamespace(".embedding_embed_texts_hf", "openalexVectorComp")
-  oa_fun <- getFromNamespace(".embedding_embed_texts_openai", "openalexVectorComp")
-  tei_fun <- getFromNamespace(".embedding_embed_texts_tei", "openalexVectorComp")
+  oa_fun <- getFromNamespace(
+    ".embedding_embed_texts_openai",
+    "openalexVectorComp"
+  )
+  tei_fun <- getFromNamespace(
+    ".embedding_embed_texts_tei",
+    "openalexVectorComp"
+  )
 
   i <- 0L
   hf <- testthat::with_mocked_bindings(
@@ -76,10 +82,12 @@ testthat::test_that("HF/OpenAI/TEI adapter embedding functions handle batching",
     .embedding_with_retry = function(backend, fn) {
       i <<- i + 1L
       if (i == 1L) {
-        list(data = list(
-          list(embedding = c(1, 2)),
-          list(embedding = c(3, 4))
-        ))
+        list(
+          data = list(
+            list(embedding = c(1, 2)),
+            list(embedding = c(3, 4))
+          )
+        )
       } else {
         list(data = list(list(embedding = c(5, 6))))
       }
@@ -103,8 +111,15 @@ testthat::test_that("HF/OpenAI/TEI adapter embedding functions handle batching",
     ),
     .embedding_probe_tei = function(embed_url) {
       list(
-        model = list(id = "dummy-model", requested_id = "dummy-model", embedding_dim = 2L),
-        server = list(max_client_batch_size = 2L, embed_url = "http://localhost:3000/embed")
+        model = list(
+          id = "dummy-model",
+          requested_id = "dummy-model",
+          embedding_dim = 2L
+        ),
+        server = list(
+          max_client_batch_size = 2L,
+          embed_url = "http://localhost:3000/embed"
+        )
       )
     },
     .embedding_with_retry = function(backend, fn) {
@@ -123,7 +138,10 @@ testthat::test_that("HF/OpenAI/TEI adapter embedding functions handle batching",
 
 testthat::test_that("adapter functions error on malformed embedding payloads", {
   hf_fun <- getFromNamespace(".embedding_embed_texts_hf", "openalexVectorComp")
-  oa_fun <- getFromNamespace(".embedding_embed_texts_openai", "openalexVectorComp")
+  oa_fun <- getFromNamespace(
+    ".embedding_embed_texts_openai",
+    "openalexVectorComp"
+  )
 
   testthat::expect_error(
     testthat::with_mocked_bindings(
@@ -163,7 +181,10 @@ testthat::test_that("adapter functions error on malformed embedding payloads", {
 })
 
 testthat::test_that("OpenAI adapter accepts data.frame-shaped `data` payload", {
-  oa_fun <- getFromNamespace(".embedding_embed_texts_openai", "openalexVectorComp")
+  oa_fun <- getFromNamespace(
+    ".embedding_embed_texts_openai",
+    "openalexVectorComp"
+  )
 
   out <- testthat::with_mocked_bindings(
     oa_fun(
@@ -195,16 +216,16 @@ testthat::test_that("OpenAI adapter accepts data.frame-shaped `data` payload", {
   testthat::expect_equal(unname(out[2, ]), c(3, 4))
 })
 
-testthat::test_that("embed_corpus respects delete_existing and skip unchanged rows", {
+testthat::test_that("embed_corpus respects overwrite and skip unchanged rows", {
   proj <- make_tmp_corpus_project()
   backend <- openalexVectorComp::backend_config(provider = "hf")
 
   model_dir <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
-      delete_existing = FALSE,
+      overwrite = FALSE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
@@ -218,7 +239,12 @@ testthat::test_that("embed_corpus respects delete_existing and skip unchanged ro
     .package = "openalexVectorComp"
   )
 
-  batch_files <- list.files(model_dir, pattern = "embeddings-.*[.]parquet$", recursive = TRUE, full.names = TRUE)
+  batch_files <- list.files(
+    model_dir,
+    pattern = "embeddings-.*[.]parquet$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
   testthat::expect_length(batch_files, 1L)
   testthat::expect_true(any(grepl("label=corpus", batch_files, fixed = TRUE)))
 
@@ -229,10 +255,10 @@ testthat::test_that("embed_corpus respects delete_existing and skip unchanged ro
 
   model_dir2 <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
-      delete_existing = FALSE,
+      overwrite = FALSE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
@@ -246,16 +272,21 @@ testthat::test_that("embed_corpus respects delete_existing and skip unchanged ro
     .package = "openalexVectorComp"
   )
   testthat::expect_identical(model_dir2, model_dir)
-  batch_files_2 <- list.files(model_dir, pattern = "embeddings-.*[.]parquet$", recursive = TRUE, full.names = TRUE)
+  batch_files_2 <- list.files(
+    model_dir,
+    pattern = "embeddings-.*[.]parquet$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
   testthat::expect_length(batch_files_2, 1L)
   testthat::expect_true(file.exists(marker))
 
   model_dir3 <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
-      delete_existing = TRUE,
+      overwrite = TRUE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
@@ -272,36 +303,46 @@ testthat::test_that("embed_corpus respects delete_existing and skip unchanged ro
   testthat::expect_false(file.exists(marker))
 })
 
-testthat::test_that("embed_corpus label partitions can coexist and delete_existing is label-scoped", {
+testthat::test_that("embed_corpus label partitions can coexist and overwrite is label-scoped", {
   proj <- make_tmp_corpus_project()
   backend <- openalexVectorComp::backend_config(provider = "hf")
 
   model_dir <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
       label = "corpus",
-      delete_existing = FALSE,
+      overwrite = FALSE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
-      matrix(1, nrow = length(texts), ncol = 2, dimnames = list(NULL, c("V1", "V2")))
+      matrix(
+        1,
+        nrow = length(texts),
+        ncol = 2,
+        dimnames = list(NULL, c("V1", "V2"))
+      )
     },
     .package = "openalexVectorComp"
   )
 
   testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
       label = "reference",
-      delete_existing = FALSE,
+      overwrite = FALSE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
-      matrix(2, nrow = length(texts), ncol = 2, dimnames = list(NULL, c("V1", "V2")))
+      matrix(
+        2,
+        nrow = length(texts),
+        ncol = 2,
+        dimnames = list(NULL, c("V1", "V2"))
+      )
     },
     .package = "openalexVectorComp"
   )
@@ -323,15 +364,20 @@ testthat::test_that("embed_corpus label partitions can coexist and delete_existi
 
   testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
       label = "reference",
-      delete_existing = TRUE,
+      overwrite = TRUE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
-      matrix(3, nrow = length(texts), ncol = 2, dimnames = list(NULL, c("V1", "V2")))
+      matrix(
+        3,
+        nrow = length(texts),
+        ncol = 2,
+        dimnames = list(NULL, c("V1", "V2"))
+      )
     },
     .package = "openalexVectorComp"
   )
@@ -362,7 +408,13 @@ testthat::test_that("embed_corpus accepts custom text_preprocessor and cleaner_a
     data.frame(
       id = as.character(df$id),
       text = text,
-      text_hash = vapply(text, digest::digest, character(1), algo = "xxhash64", serialize = FALSE),
+      text_hash = vapply(
+        text,
+        digest::digest,
+        character(1),
+        algo = "xxhash64",
+        serialize = FALSE
+      ),
       text_quality = "custom",
       stringsAsFactors = FALSE
     )
@@ -370,10 +422,10 @@ testthat::test_that("embed_corpus accepts custom text_preprocessor and cleaner_a
 
   model_dir <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
-      delete_existing = FALSE,
+      overwrite = FALSE,
       text_preprocessor = function(df, suffix) {
         seen_suffix <<- suffix
         my_preprocessor(df, suffix = suffix)
@@ -382,7 +434,12 @@ testthat::test_that("embed_corpus accepts custom text_preprocessor and cleaner_a
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
-      matrix(1, nrow = length(texts), ncol = 2, dimnames = list(NULL, c("V1", "V2")))
+      matrix(
+        1,
+        nrow = length(texts),
+        ncol = 2,
+        dimnames = list(NULL, c("V1", "V2"))
+      )
     },
     .package = "openalexVectorComp"
   )
@@ -400,16 +457,21 @@ testthat::test_that("embed_corpus accepts custom text_preprocessor and cleaner_a
 
   model_dir_no_text <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
-      delete_existing = TRUE,
+      overwrite = TRUE,
       text_preprocessor = my_preprocessor,
       save_text = FALSE,
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
-      matrix(1, nrow = length(texts), ncol = 2, dimnames = list(NULL, c("V1", "V2")))
+      matrix(
+        1,
+        nrow = length(texts),
+        ncol = 2,
+        dimnames = list(NULL, c("V1", "V2"))
+      )
     },
     .package = "openalexVectorComp"
   )
@@ -424,38 +486,46 @@ testthat::test_that("embed_corpus validates text_preprocessor output contract", 
   proj <- make_tmp_corpus_project()
   backend <- openalexVectorComp::backend_config(provider = "hf")
 
-  bad_missing <- function(df) data.frame(id = df$id, text = "x", stringsAsFactors = FALSE)
+  bad_missing <- function(df) {
+    data.frame(id = df$id, text = "x", stringsAsFactors = FALSE)
+  }
   testthat::expect_error(
     testthat::with_mocked_bindings(
       openalexVectorComp::embed_corpus(
-        project_dir = proj,
+        project_folder = proj,
         backend = backend,
         batch_size = 2,
         text_preprocessor = bad_missing,
         verbose = FALSE
       ),
-      embed_texts = function(texts, backend) matrix(1, nrow = length(texts), ncol = 2),
+      embed_texts = function(texts, backend) {
+        matrix(1, nrow = length(texts), ncol = 2)
+      },
       .package = "openalexVectorComp"
     ),
     "must contain columns: .*text_hash"
   )
 
-  bad_extra_id <- function(df) data.frame(
-    id = c(as.character(df$id), "NOT_IN_BATCH"),
-    text = c(rep("Title: A", nrow(df)), "Title: B"),
-    text_hash = c(rep("h", nrow(df)), "h2"),
-    stringsAsFactors = FALSE
-  )
+  bad_extra_id <- function(df) {
+    data.frame(
+      id = c(as.character(df$id), "NOT_IN_BATCH"),
+      text = c(rep("Title: A", nrow(df)), "Title: B"),
+      text_hash = c(rep("h", nrow(df)), "h2"),
+      stringsAsFactors = FALSE
+    )
+  }
   testthat::expect_error(
     testthat::with_mocked_bindings(
       openalexVectorComp::embed_corpus(
-        project_dir = proj,
+        project_folder = proj,
         backend = backend,
         batch_size = 2,
         text_preprocessor = bad_extra_id,
         verbose = FALSE
       ),
-      embed_texts = function(texts, backend) matrix(1, nrow = length(texts), ncol = 2),
+      embed_texts = function(texts, backend) {
+        matrix(1, nrow = length(texts), ncol = 2)
+      },
       .package = "openalexVectorComp"
     ),
     "returned ids not present"
@@ -469,7 +539,7 @@ testthat::test_that("embed_corpus dry_run preprocesses but does not write embedd
 
   model_dir <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
       batch_size = 2,
       dry_run = TRUE,
@@ -492,16 +562,19 @@ testthat::test_that("embed_corpus dry_run preprocesses but does not write embedd
   testthat::expect_true(file.exists(preview_file))
   preview <- arrow::read_parquet(preview_file)
   testthat::expect_equal(nrow(preview), 2L)
-  testthat::expect_true(all(c(
-    "id",
-    "title_original",
-    "abstract_original",
-    "cleaned_title",
-    "cleaned_abstract",
-    "text",
-    "text_hash",
-    "would_embed"
-  ) %in% names(preview)))
+  testthat::expect_true(all(
+    c(
+      "id",
+      "title_original",
+      "abstract_original",
+      "cleaned_title",
+      "cleaned_abstract",
+      "text",
+      "text_hash",
+      "would_embed"
+    ) %in%
+      names(preview)
+  ))
   testthat::expect_equal(sort(preview$id), c("W1", "W2"))
   testthat::expect_true(all(preview$would_embed))
 
@@ -520,23 +593,40 @@ testthat::test_that("embed_corpus dry_run preprocesses but does not write embedd
 })
 
 fake_embed_texts <- function(texts, backend) {
-  matrix(1, nrow = length(texts), ncol = 2, dimnames = list(NULL, c("V1", "V2")))
+  matrix(
+    1,
+    nrow = length(texts),
+    ncol = 2,
+    dimnames = list(NULL, c("V1", "V2"))
+  )
 }
 
 testthat::test_that("embed_corpus validates preprocessor, cleaner_args and model id", {
   proj <- make_tmp_corpus_project()
   testthat::expect_error(
-    openalexVectorComp::embed_corpus(project_dir = proj, text_preprocessor = "x", verbose = FALSE),
+    openalexVectorComp::embed_corpus(
+      project_folder = proj,
+      text_preprocessor = "x",
+      verbose = FALSE
+    ),
     "`text_preprocessor` must be a function"
   )
   testthat::expect_error(
-    openalexVectorComp::embed_corpus(project_dir = proj, cleaner_args = "x", verbose = FALSE),
+    openalexVectorComp::embed_corpus(
+      project_folder = proj,
+      cleaner_args = "x",
+      verbose = FALSE
+    ),
     "`cleaner_args` must be a list"
   )
   testthat::expect_error(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
-      backend = list(provider = "hf", base_url = "https://router.huggingface.co/hf-inference", model = NULL),
+      project_folder = proj,
+      backend = list(
+        provider = "hf",
+        base_url = "https://router.huggingface.co/hf-inference",
+        model = NULL
+      ),
       verbose = FALSE
     ),
     "Could not determine model id"
@@ -546,7 +636,10 @@ testthat::test_that("embed_corpus validates preprocessor, cleaner_args and model
   run_pp <- function(pp) {
     testthat::with_mocked_bindings(
       openalexVectorComp::embed_corpus(
-        project_dir = proj, backend = backend, text_preprocessor = pp, verbose = FALSE
+        project_folder = proj,
+        backend = backend,
+        text_preprocessor = pp,
+        verbose = FALSE
       ),
       embed_texts = fake_embed_texts,
       .package = "openalexVectorComp"
@@ -554,7 +647,9 @@ testthat::test_that("embed_corpus validates preprocessor, cleaner_args and model
   }
   testthat::expect_error(run_pp(function(df) "x"), "must return a data frame")
   testthat::expect_error(
-    run_pp(function(df) data.frame(id = rep(df$id[1], 2), text = "t", text_hash = c("a", "b"))),
+    run_pp(function(df) {
+      data.frame(id = rep(df$id[1], 2), text = "t", text_hash = c("a", "b"))
+    }),
     "duplicated ids"
   )
 })
@@ -564,7 +659,12 @@ testthat::test_that("embed_corpus verbose mode reports directories and progress"
   backend <- openalexVectorComp::backend_config(provider = "hf")
   run <- function() {
     testthat::with_mocked_bindings(
-      openalexVectorComp::embed_corpus(project_dir = proj, backend = backend, batch_size = 1, verbose = TRUE),
+      openalexVectorComp::embed_corpus(
+        project_folder = proj,
+        backend = backend,
+        batch_size = 1,
+        verbose = TRUE
+      ),
       embed_texts = fake_embed_texts,
       .package = "openalexVectorComp"
     )
@@ -584,7 +684,10 @@ testthat::test_that("embed_corpus verbose mode reports directories and progress"
   testthat::expect_match(txt2, "Reusing existing label output directory")
 
   meta <- yaml::read_yaml(file.path(model_dir, "embed_model.yaml"))
-  testthat::expect_identical(meta$text_preprocessor$name, "clean_abstract_for_embedding")
+  testthat::expect_identical(
+    meta$text_preprocessor$name,
+    "clean_abstract_for_embedding"
+  )
   testthat::expect_identical(meta$embedding_label, "corpus")
 })
 
@@ -594,9 +697,11 @@ testthat::test_that("embed_corpus skips batches where the preprocessor keeps no 
   called <- FALSE
   model_dir <- testthat::with_mocked_bindings(
     openalexVectorComp::embed_corpus(
-      project_dir = proj,
+      project_folder = proj,
       backend = backend,
-      text_preprocessor = function(df) data.frame(id = df$id, text = "", text_hash = "h"),
+      text_preprocessor = function(df) {
+        data.frame(id = df$id, text = "", text_hash = "h")
+      },
       verbose = FALSE
     ),
     embed_texts = function(texts, backend) {
@@ -607,7 +712,11 @@ testthat::test_that("embed_corpus skips batches where the preprocessor keeps no 
   )
   testthat::expect_false(called)
   testthat::expect_length(
-    list.files(model_dir, pattern = "embeddings-.*[.]parquet$", recursive = TRUE),
+    list.files(
+      model_dir,
+      pattern = "embeddings-.*[.]parquet$",
+      recursive = TRUE
+    ),
     0L
   )
 })
@@ -619,27 +728,46 @@ testthat::test_that("embed_corpus dry_run parses or reuses cleaned title/abstrac
 
   parsing_pp <- function(df) {
     text <- c("Title: Alpha T\nAbstract: Alpha A", "Plain text without prefix")
-    data.frame(id = df$id, text = text, text_hash = c("h1", "h2"), stringsAsFactors = FALSE)
+    data.frame(
+      id = df$id,
+      text = text,
+      text_hash = c("h1", "h2"),
+      stringsAsFactors = FALSE
+    )
   }
   msgs <- testthat::capture_messages(
     openalexVectorComp::embed_corpus(
-      project_dir = proj, backend = backend, text_preprocessor = parsing_pp,
-      dry_run = TRUE, verbose = TRUE
+      project_folder = proj,
+      backend = backend,
+      text_preprocessor = parsing_pp,
+      dry_run = TRUE,
+      verbose = TRUE
     )
   )
   testthat::expect_match(paste(msgs, collapse = ""), "Dry run mode")
-  testthat::expect_match(paste(msgs, collapse = ""), "would embed 2 new/changed works")
+  testthat::expect_match(
+    paste(msgs, collapse = ""),
+    "would embed 2 new/changed works"
+  )
   prev <- arrow::read_parquet(preview_file)
   prev <- prev[order(prev$id), ]
   testthat::expect_identical(prev$cleaned_title, c("Alpha T", NA))
   testthat::expect_identical(prev$cleaned_abstract, c("Alpha A", NA))
 
   title_only_pp <- function(df) {
-    data.frame(id = df$id, text = paste("Title:", df$title), text_hash = df$id, stringsAsFactors = FALSE)
+    data.frame(
+      id = df$id,
+      text = paste("Title:", df$title),
+      text_hash = df$id,
+      stringsAsFactors = FALSE
+    )
   }
   openalexVectorComp::embed_corpus(
-    project_dir = proj, backend = backend, text_preprocessor = title_only_pp,
-    dry_run = TRUE, verbose = FALSE
+    project_folder = proj,
+    backend = backend,
+    text_preprocessor = title_only_pp,
+    dry_run = TRUE,
+    verbose = FALSE
   )
   prev2 <- arrow::read_parquet(preview_file)
   prev2 <- prev2[order(prev2$id), ]
@@ -648,15 +776,21 @@ testthat::test_that("embed_corpus dry_run parses or reuses cleaned title/abstrac
 
   own_cols_pp <- function(df) {
     data.frame(
-      id = df$id, text = "x", text_hash = df$id,
-      cleaned_title = paste0("CT-", df$id), cleaned_abstract = paste0("CA-", df$id),
+      id = df$id,
+      text = "x",
+      text_hash = df$id,
+      cleaned_title = paste0("CT-", df$id),
+      cleaned_abstract = paste0("CA-", df$id),
       stringsAsFactors = FALSE
     )
   }
   # Re-running replaces the previous preview file.
   openalexVectorComp::embed_corpus(
-    project_dir = proj, backend = backend, text_preprocessor = own_cols_pp,
-    dry_run = TRUE, verbose = FALSE
+    project_folder = proj,
+    backend = backend,
+    text_preprocessor = own_cols_pp,
+    dry_run = TRUE,
+    verbose = FALSE
   )
   prev3 <- arrow::read_parquet(preview_file)
   prev3 <- prev3[order(prev3$id), ]
@@ -664,13 +798,17 @@ testthat::test_that("embed_corpus dry_run parses or reuses cleaned title/abstrac
   testthat::expect_identical(prev3$cleaned_abstract, c("CA-W1", "CA-W2"))
 })
 
-testthat::test_that("embed_corpus does not re-embed unchanged rows when delete_existing = FALSE", {
+testthat::test_that("embed_corpus does not re-embed unchanged rows when overwrite = FALSE", {
   proj <- make_tmp_corpus_project()
   backend <- openalexVectorComp::backend_config(provider = "hf")
   n_embedded <- 0L
   run <- function() {
     testthat::with_mocked_bindings(
-      openalexVectorComp::embed_corpus(project_dir = proj, backend = backend, verbose = FALSE),
+      openalexVectorComp::embed_corpus(
+        project_folder = proj,
+        backend = backend,
+        verbose = FALSE
+      ),
       embed_texts = function(texts, backend) {
         n_embedded <<- n_embedded + length(texts)
         fake_embed_texts(texts, backend)
@@ -692,11 +830,19 @@ testthat::test_that("embed_corpus re-embeds changed rows and keeps each id once"
     run_no <<- run_no + 1L
     testthat::with_mocked_bindings(
       openalexVectorComp::embed_corpus(
-        project_dir = proj, backend = backend, label = label, verbose = FALSE
+        project_folder = proj,
+        backend = backend,
+        label = label,
+        verbose = FALSE
       ),
       embed_texts = function(texts, backend) {
-        matrix(c(run_no, 1), nrow = length(texts), ncol = 2, byrow = TRUE,
-               dimnames = list(NULL, c("V1", "V2")))
+        matrix(
+          c(run_no, 1),
+          nrow = length(texts),
+          ncol = 2,
+          byrow = TRUE,
+          dimnames = list(NULL, c("V1", "V2"))
+        )
       },
       .package = "openalexVectorComp"
     )
@@ -704,13 +850,23 @@ testthat::test_that("embed_corpus re-embeds changed rows and keeps each id once"
   set_w2_title <- function(title) {
     unlink(file.path(proj, "corpus"), recursive = TRUE)
     arrow::write_dataset(
-      data.frame(id = c("W1", "W2"), title = c("Alpha", title),
-                 abstract = c("A abstract", "B abstract"), stringsAsFactors = FALSE),
-      path = file.path(proj, "corpus"), format = "parquet"
+      data.frame(
+        id = c("W1", "W2"),
+        title = c("Alpha", title),
+        abstract = c("A abstract", "B abstract"),
+        stringsAsFactors = FALSE
+      ),
+      path = file.path(proj, "corpus"),
+      format = "parquet"
     )
   }
   read_label <- function() {
-    as.data.frame(arrow::open_dataset(label_dir))[, c("id", "text_hash", "V1", "batch")]
+    as.data.frame(arrow::open_dataset(label_dir))[, c(
+      "id",
+      "text_hash",
+      "V1",
+      "batch"
+    )]
   }
 
   model_dir <- run() # batch=1: W1, W2
@@ -742,8 +898,11 @@ testthat::test_that("embed_corpus re-embeds changed rows and keeps each id once"
   # Downstream distances see each corpus id once.
   run(label = "reference")
   out_dir <- openalexVectorComp::distance_reference_cosine(
-    project_dir = proj, embeddings_dir = basename(model_dir),
-    corpus_label = "corpus", reference_label = "reference", verbose = FALSE
+    project_folder = proj,
+    embeddings_dir = basename(model_dir),
+    corpus_label = "corpus",
+    reference_label = "reference",
+    verbose = FALSE
   )
   mat <- arrow::read_parquet(file.path(out_dir, "pairwise-cosine.parquet"))
   testthat::expect_length(mat$id, 3L)

@@ -1,5 +1,3 @@
-.ovc_or <- function(x, y) if (is.null(x)) y else x
-
 .ovc_openai_custom_id <- function(id, text_hash) {
   key <- paste0(as.character(id), "::", as.character(text_hash))
   hash <- vapply(
@@ -10,7 +8,7 @@
   paste0("cid_", hash)
 }
 .ovc_validate_openai_batch_inputs <- function(
-  project_dir,
+  project_folder,
   backend,
   corpus_name,
   label,
@@ -22,19 +20,36 @@
   max_job_bytes,
   completion_window
 ) {
-  if (!is.character(project_dir) || length(project_dir) != 1 || !nzchar(trimws(project_dir))) {
-    stop("`project_dir` must be a non-empty character string.")
+  if (
+    !is.character(project_folder) ||
+      length(project_folder) != 1 ||
+      !nzchar(trimws(project_folder))
+  ) {
+    stop("`project_folder` must be a non-empty character string.")
   }
-  if (!is.list(backend) || is.null(backend$provider) || backend$provider != "openai") {
+  if (
+    !is.list(backend) ||
+      is.null(backend$provider) ||
+      backend$provider != "openai"
+  ) {
     stop("`backend` must be an OpenAI backend configuration.")
   }
-  if (!is.character(corpus_name) || length(corpus_name) != 1 || !nzchar(trimws(corpus_name))) {
+  if (
+    !is.character(corpus_name) ||
+      length(corpus_name) != 1 ||
+      !nzchar(trimws(corpus_name))
+  ) {
     stop("`corpus_name` must be a non-empty character string.")
   }
   if (!is.character(label) || length(label) != 1 || !nzchar(trimws(label))) {
     stop("`label` must be a non-empty character string.")
   }
-  if (!is.numeric(batch_size) || length(batch_size) != 1 || !is.finite(batch_size) || batch_size <= 0) {
+  if (
+    !is.numeric(batch_size) ||
+      length(batch_size) != 1 ||
+      !is.finite(batch_size) ||
+      batch_size <= 0
+  ) {
     stop("`batch_size` must be a positive number.")
   }
   if (!is.function(text_preprocessor)) {
@@ -46,10 +61,18 @@
   if (!is.logical(save_text) || length(save_text) != 1 || is.na(save_text)) {
     stop("`save_text` must be TRUE or FALSE.")
   }
-  if (!is.numeric(max_requests_per_job) || length(max_requests_per_job) != 1 || !is.finite(max_requests_per_job)) {
+  if (
+    !is.numeric(max_requests_per_job) ||
+      length(max_requests_per_job) != 1 ||
+      !is.finite(max_requests_per_job)
+  ) {
     stop("`max_requests_per_job` must be numeric scalar.")
   }
-  if (!is.numeric(max_job_bytes) || length(max_job_bytes) != 1 || !is.finite(max_job_bytes)) {
+  if (
+    !is.numeric(max_job_bytes) ||
+      length(max_job_bytes) != 1 ||
+      !is.finite(max_job_bytes)
+  ) {
     stop("`max_job_bytes` must be numeric scalar.")
   }
   if (max_requests_per_job <= 0 || max_requests_per_job > 50000) {
@@ -63,12 +86,21 @@
   }
 }
 
-.ovc_openai_state_file <- function(project_dir, label) {
+.ovc_openai_state_file <- function(project_folder, label) {
   label_part <- gsub("/", "_", trimws(as.character(label)), fixed = TRUE)
-  file.path(project_dir, paste0("openai_batch_state_label=", label_part, ".json"))
+  file.path(
+    project_folder,
+    paste0("openai_batch_state_label=", label_part, ".json")
+  )
 }
 
-.ovc_openai_state_read <- function(state_file, model_id = NULL, backend = NULL, label = NULL, corpus_name = NULL) {
+.ovc_openai_state_read <- function(
+  state_file,
+  model_id = NULL,
+  backend = NULL,
+  label = NULL,
+  corpus_name = NULL
+) {
   if (!file.exists(state_file)) {
     return(list(
       version = 1L,
@@ -79,9 +111,9 @@
       created_at = as.character(Sys.time(), tz = "UTC"),
       updated_at = as.character(Sys.time(), tz = "UTC"),
       backend = list(
-        base_url = .ovc_or(backend$base_url, "https://api.openai.com/v1"),
-        timeout = .ovc_or(backend$timeout, 60),
-        retries = .ovc_or(backend$retries, 3)
+        base_url = backend$base_url %||% "https://api.openai.com/v1",
+        timeout = backend$timeout %||% 60,
+        retries = backend$retries %||% 3
       ),
       jobs = list()
     ))
@@ -91,38 +123,61 @@
     stop("State file is empty: ", state_file)
   }
   state <- jsonlite::fromJSON(txt, simplifyVector = FALSE)
-  if (is.null(state$jobs)) state$jobs <- list()
+  if (is.null(state$jobs)) {
+    state$jobs <- list()
+  }
   state
 }
 
 .ovc_openai_state_write <- function(state_file, state) {
   state$updated_at <- as.character(Sys.time(), tz = "UTC")
-  json <- jsonlite::toJSON(state, auto_unbox = TRUE, null = "null", pretty = TRUE)
+  json <- jsonlite::toJSON(
+    state,
+    auto_unbox = TRUE,
+    null = "null",
+    pretty = TRUE
+  )
   writeLines(json, state_file, useBytes = TRUE)
   invisible(state_file)
 }
 
 .ovc_openai_lock_acquire <- function(lock_file) {
-  if (file.exists(lock_file)) return(FALSE)
+  if (file.exists(lock_file)) {
+    return(FALSE)
+  }
   ok <- file.create(lock_file)
   isTRUE(ok)
 }
 
 .ovc_openai_state_next_batch_index <- function(state) {
-  if (!length(state$jobs)) return(1L)
-  idx <- vapply(state$jobs, function(j) as.integer(.ovc_or(j$batch_index, NA_integer_)), integer(1))
+  if (!length(state$jobs)) {
+    return(1L)
+  }
+  idx <- vapply(
+    state$jobs,
+    function(j) as.integer(j$batch_index %||% NA_integer_),
+    integer(1)
+  )
   idx <- idx[is.finite(idx)]
-  if (!length(idx)) return(1L)
+  if (!length(idx)) {
+    return(1L)
+  }
   as.integer(max(idx) + 1L)
 }
 
 .ovc_openai_state_active_custom_ids <- function(state) {
   ids <- character()
-  if (!length(state$jobs)) return(ids)
+  if (!length(state$jobs)) {
+    return(ids)
+  }
   for (job in state$jobs) {
-    if (nzchar(.ovc_or(job$ingested_at, ""))) next
-    mf <- .ovc_or(job$manifest_parquet, "")
-    if (!nzchar(mf) || !file.exists(mf)) next
+    if (nzchar(job$ingested_at %||% "")) {
+      next
+    }
+    mf <- job$manifest_parquet %||% ""
+    if (!nzchar(mf) || !file.exists(mf)) {
+      next
+    }
     m <- arrow::read_parquet(mf)
     if ("custom_id" %in% names(m)) ids <- c(ids, as.character(m$custom_id))
   }
@@ -130,15 +185,23 @@
 }
 
 .ovc_openai_is_terminal <- function(status) {
-  tolower(as.character(status)) %in% c("completed", "failed", "expired", "cancelled")
+  tolower(as.character(status)) %in%
+    c("completed", "failed", "expired", "cancelled")
 }
 
 .ovc_openai_job_update_from_remote <- function(job, remote) {
-  job$status <- as.character(.ovc_or(remote$status, job$status))
-  job$output_file_id <- as.character(.ovc_or(remote$output_file_id, .ovc_or(job$output_file_id, "")))
-  job$error_file_id <- as.character(.ovc_or(remote$error_file_id, .ovc_or(job$error_file_id, "")))
+  job$status <- as.character(remote$status %||% job$status)
+  job$output_file_id <- as.character(
+    remote$output_file_id %||% job$output_file_id %||% ""
+  )
+  job$error_file_id <- as.character(
+    remote$error_file_id %||% job$error_file_id %||% ""
+  )
   if (!is.null(remote$errors) && length(remote$errors)) {
-    job$error_message <- as.character(jsonlite::toJSON(remote$errors, auto_unbox = TRUE))
+    job$error_message <- as.character(jsonlite::toJSON(
+      remote$errors,
+      auto_unbox = TRUE
+    ))
   }
   job
 }
@@ -152,16 +215,28 @@
     ),
     silent = TRUE
   )
-  if (inherits(idx_ds, "try-error")) return(existing_hash)
+  if (inherits(idx_ds, "try-error")) {
+    return(existing_hash)
+  }
 
   idx_cols <- names(idx_ds)
-  hash_col <- if ("text_hash" %in% idx_cols) "text_hash" else if ("hash" %in% idx_cols) "hash" else NULL
-  if (is.null(hash_col) || !"id" %in% idx_cols) return(existing_hash)
+  hash_col <- if ("text_hash" %in% idx_cols) {
+    "text_hash"
+  } else if ("hash" %in% idx_cols) {
+    "hash"
+  } else {
+    NULL
+  }
+  if (is.null(hash_col) || !"id" %in% idx_cols) {
+    return(existing_hash)
+  }
 
   idx_df <- idx_ds |>
     dplyr::select(id, dplyr::all_of(hash_col), dplyr::any_of("batch")) |>
     dplyr::collect()
-  if (!nrow(idx_df)) return(existing_hash)
+  if (!nrow(idx_df)) {
+    return(existing_hash)
+  }
 
   names(idx_df)[2] <- "text_hash"
   idx_df <- idx_df[!is.na(idx_df$id) & !is.na(idx_df$text_hash), , drop = FALSE]
@@ -171,7 +246,9 @@
     idx_df <- idx_df[order(idx_df$batch), , drop = FALSE]
     idx_df <- idx_df[!duplicated(idx_df$id, fromLast = TRUE), , drop = FALSE]
   }
-  if (!nrow(idx_df)) return(existing_hash)
+  if (!nrow(idx_df)) {
+    return(existing_hash)
+  }
   stats::setNames(as.character(idx_df$text_hash), as.character(idx_df$id))
 }
 
@@ -191,7 +268,10 @@
     }
     miss <- setdiff(req_cols, names(prep))
     if (length(miss)) {
-      stop("`text_preprocessor` output must contain columns: ", paste(miss, collapse = ", "))
+      stop(
+        "`text_preprocessor` output must contain columns: ",
+        paste(miss, collapse = ", ")
+      )
     }
     prep$id <- as.character(prep$id)
     prep$text <- as.character(prep$text)
@@ -222,7 +302,9 @@
 
   repeat {
     batch <- reader$read_next_batch()
-    if (is.null(batch)) break
+    if (is.null(batch)) {
+      break
+    }
 
     batch_df <- dplyr::collect(batch) |>
       dplyr::mutate(
@@ -233,7 +315,9 @@
 
     prep <- do.call(text_preprocessor, c(list(df = batch_df), cleaner_args))
     df <- validate_preprocessor_result(prep, batch_ids = batch_df$id)
-    if (!nrow(df)) next
+    if (!nrow(df)) {
+      next
+    }
 
     prev <- unname(existing_hash[df$id])
     keep <- is.na(prev) | prev != df$text_hash
@@ -243,7 +327,9 @@
     skipped <- skipped + sum(!keep)
 
     df <- df[keep, , drop = FALSE]
-    if (!nrow(df)) next
+    if (!nrow(df)) {
+      next
+    }
 
     if (!isTRUE(save_text) && "text" %in% names(df)) {
       # Keep text temporarily for request building; drop only before manifest writing.
@@ -264,7 +350,12 @@
   res
 }
 
-.ovc_openai_plan_jobs <- function(prepared, model, max_requests_per_job, max_job_bytes) {
+.ovc_openai_plan_jobs <- function(
+  prepared,
+  model,
+  max_requests_per_job,
+  max_job_bytes
+) {
   make_line <- function(custom_id, text) {
     obj <- list(
       custom_id = custom_id,
@@ -286,7 +377,11 @@
     line_bytes <- nchar(enc2utf8(line), type = "bytes") + 1L
     if (line_bytes > max_job_bytes) {
       stop(
-        "Single request exceeds `max_job_bytes` (id=", prepared$id[[i]], ", bytes=", line_bytes, ")."
+        "Single request exceeds `max_job_bytes` (id=",
+        prepared$id[[i]],
+        ", bytes=",
+        line_bytes,
+        ")."
       )
     }
     request_line[[i]] <- line
@@ -303,8 +398,13 @@
   for (i in seq_len(n)) {
     next_count <- length(cur) + 1L
     next_bytes <- cur_bytes + request_bytes[[i]]
-    if (length(cur) > 0L && (next_count > max_requests_per_job || next_bytes > max_job_bytes)) {
-      if (next_bytes > max_job_bytes) split_by_size <- TRUE
+    if (
+      length(cur) > 0L &&
+        (next_count > max_requests_per_job || next_bytes > max_job_bytes)
+    ) {
+      if (next_bytes > max_job_bytes) {
+        split_by_size <- TRUE
+      }
       jobs[[length(jobs) + 1L]] <- cur
       cur <- integer()
       cur_bytes <- 0
@@ -312,7 +412,9 @@
     cur <- c(cur, i)
     cur_bytes <- cur_bytes + request_bytes[[i]]
   }
-  if (length(cur)) jobs[[length(jobs) + 1L]] <- cur
+  if (length(cur)) {
+    jobs[[length(jobs) + 1L]] <- cur
+  }
 
   list(prepared = prepared, jobs = jobs, split_by_size = split_by_size)
 }
@@ -328,11 +430,17 @@
   emb <- list()
   for (ln in lines) {
     obj <- jsonlite::fromJSON(ln, simplifyVector = FALSE)
-    cid <- as.character(.ovc_or(obj$custom_id, ""))
-    if (!nzchar(cid)) next
+    cid <- as.character(obj$custom_id %||% "")
+    if (!nzchar(cid)) {
+      next
+    }
 
     vec <- NULL
-    if (!is.null(obj$response$body$data) && length(obj$response$body$data) && !is.null(obj$response$body$data[[1]]$embedding)) {
+    if (
+      !is.null(obj$response$body$data) &&
+        length(obj$response$body$data) &&
+        !is.null(obj$response$body$data[[1]]$embedding)
+    ) {
       vec <- as.numeric(obj$response$body$data[[1]]$embedding)
     } else if (!is.null(obj$embedding)) {
       vec <- as.numeric(obj$embedding)
@@ -354,8 +462,17 @@
   list(custom_id = custom_id, embeddings = emb)
 }
 
-.ovc_openai_build_embeddings_output <- function(parsed, manifest, provider, model_id) {
-  if (!("custom_id" %in% names(manifest)) || !("id" %in% names(manifest)) || !("text_hash" %in% names(manifest))) {
+.ovc_openai_build_embeddings_output <- function(
+  parsed,
+  manifest,
+  provider,
+  model_id
+) {
+  if (
+    !("custom_id" %in% names(manifest)) ||
+      !("id" %in% names(manifest)) ||
+      !("text_hash" %in% names(manifest))
+  ) {
     stop("Manifest must include `custom_id`, `id`, and `text_hash`.")
   }
 
@@ -380,22 +497,27 @@
     check.names = FALSE
   )
   out <- cbind(out_core, m[, extra_cols, drop = FALSE], emb)
-  colnames(out)[(ncol(out) - ncol(emb) + 1L):ncol(out)] <- paste0("V", seq_len(ncol(emb)))
+  colnames(out)[(ncol(out) - ncol(emb) + 1L):ncol(out)] <- paste0(
+    "V",
+    seq_len(ncol(emb))
+  )
   out
 }
 
 .ovc_openai_state_to_df <- function(state) {
-  if (!length(state$jobs)) return(data.frame())
+  if (!length(state$jobs)) {
+    return(data.frame())
+  }
   rows <- lapply(state$jobs, function(j) {
     data.frame(
-      batch_index = as.integer(.ovc_or(j$batch_index, NA_integer_)),
-      job_id = as.character(.ovc_or(j$job_id, "")),
-      status = as.character(.ovc_or(j$status, "")),
-      submitted_at = as.character(.ovc_or(j$submitted_at, "")),
-      downloaded_at = as.character(.ovc_or(j$downloaded_at, "")),
-      ingested_at = as.character(.ovc_or(j$ingested_at, "")),
-      row_count_submitted = as.integer(.ovc_or(j$row_count_submitted, 0L)),
-      row_count_downloaded = as.integer(.ovc_or(j$row_count_downloaded, 0L)),
+      batch_index = as.integer(j$batch_index %||% NA_integer_),
+      job_id = as.character(j$job_id %||% ""),
+      status = as.character(j$status %||% ""),
+      submitted_at = as.character(j$submitted_at %||% ""),
+      downloaded_at = as.character(j$downloaded_at %||% ""),
+      ingested_at = as.character(j$ingested_at %||% ""),
+      row_count_submitted = as.integer(j$row_count_submitted %||% 0L),
+      row_count_downloaded = as.integer(j$row_count_downloaded %||% 0L),
       stringsAsFactors = FALSE
     )
   })
@@ -403,13 +525,19 @@
 }
 
 .ovc_next_embed_batch_index <- function(label_dir) {
-  if (!dir.exists(label_dir)) return(1L)
+  if (!dir.exists(label_dir)) {
+    return(1L)
+  }
   b <- list.dirs(label_dir, full.names = FALSE, recursive = FALSE)
   b <- b[grepl("^batch=[0-9]+$", b)]
-  if (!length(b)) return(1L)
+  if (!length(b)) {
+    return(1L)
+  }
   nums <- suppressWarnings(as.integer(sub("^batch=", "", b)))
   nums <- nums[is.finite(nums)]
-  if (!length(nums)) return(1L)
+  if (!length(nums)) {
+    return(1L)
+  }
   as.integer(max(nums) + 1L)
 }
 
@@ -422,7 +550,9 @@
 .ovc_prune_superseded_rows <- function(label_dir) {
   b <- list.dirs(label_dir, full.names = FALSE, recursive = FALSE)
   b <- b[grepl("^batch=[0-9]+$", b)]
-  if (length(b) < 2L) return(invisible(NULL))
+  if (length(b) < 2L) {
+    return(invisible(NULL))
+  }
   b <- b[order(as.integer(sub("^batch=", "", b)), decreasing = TRUE)]
   seen <- character()
   for (d in file.path(label_dir, b)) {
@@ -430,7 +560,9 @@
       ids <- as.character(arrow::read_parquet(f, col_select = "id")$id)
       drop <- ids %in% seen
       seen <- union(seen, ids)
-      if (!any(drop)) next
+      if (!any(drop)) {
+        next
+      }
       if (all(drop)) {
         unlink(f)
         next
@@ -440,7 +572,9 @@
       arrow::write_parquet(tbl[!drop, ], tmp)
       if (!file.rename(tmp, f)) stop("Could not replace pruned shard: ", f)
     }
-    if (!length(list.files(d, all.files = TRUE, no.. = TRUE))) unlink(d, recursive = TRUE)
+    if (!length(list.files(d, all.files = TRUE, no.. = TRUE))) {
+      unlink(d, recursive = TRUE)
+    }
   }
   invisible(NULL)
 }

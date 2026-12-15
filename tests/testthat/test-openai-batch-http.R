@@ -1,4 +1,7 @@
-oa_http_backend <- function(base_url = "https://api.openai.test/v1/", timeout = 7) {
+oa_http_backend <- function(
+  base_url = "https://api.openai.test/v1/",
+  timeout = 7
+) {
   list(
     provider = "openai",
     base_url = base_url,
@@ -17,7 +20,7 @@ testthat::test_that(".openai_batch_request validates backend and token", {
   ovc_local_token(NA)
   testthat::expect_error(
     req_fun(oa_http_backend(), "/files"),
-    "`OVC_API_TOKEN` is required"
+    "An API key is required"
   )
 })
 
@@ -26,7 +29,10 @@ testthat::test_that(".openai_batch_request builds url, method, auth and timeout"
   ovc_local_token("  sk-test  ")
 
   req <- req_fun(oa_http_backend(), "/batches/abc", method = "GET")
-  testthat::expect_identical(httr2::req_get_url(req), "https://api.openai.test/v1/batches/abc")
+  testthat::expect_identical(
+    httr2::req_get_url(req),
+    "https://api.openai.test/v1/batches/abc"
+  )
   testthat::expect_identical(httr2::req_get_method(req), "GET")
   testthat::expect_identical(
     httr2::req_get_headers(req, "reveal")$Authorization,
@@ -34,7 +40,11 @@ testthat::test_that(".openai_batch_request builds url, method, auth and timeout"
   )
   testthat::expect_equal(req$options$timeout_ms, 7000)
 
-  req_no_timeout <- req_fun(oa_http_backend(timeout = NA), "/files", method = "POST")
+  req_no_timeout <- req_fun(
+    oa_http_backend(timeout = NA),
+    "/files",
+    method = "POST"
+  )
   testthat::expect_identical(httr2::req_get_method(req_no_timeout), "POST")
   testthat::expect_null(req_no_timeout$options$timeout_ms)
 })
@@ -117,7 +127,10 @@ testthat::test_that(".openai_batch_upload_file rejects non-JSON or id-less succe
   httr2::local_mocked_responses(function(req) {
     httr2::response_json(body = list(object = "file"))
   })
-  testthat::expect_error(upload(oa_http_backend(), f), "did not return a file id")
+  testthat::expect_error(
+    upload(oa_http_backend(), f),
+    "did not return a file id"
+  )
 })
 
 testthat::test_that(".openai_batch_create sends embeddings batch request", {
@@ -159,15 +172,22 @@ testthat::test_that(".openai_batch_get fetches the batch by id", {
   seen_url <- NULL
   httr2::local_mocked_responses(function(req) {
     seen_url <<- httr2::req_get_url(req)
-    httr2::response_json(body = list(id = "batch_7", status = "completed", output_file_id = "of_7"))
+    httr2::response_json(
+      body = list(id = "batch_7", status = "completed", output_file_id = "of_7")
+    )
   })
 
   res <- get_batch(oa_http_backend(), "batch_7")
-  testthat::expect_identical(seen_url, "https://api.openai.test/v1/batches/batch_7")
+  testthat::expect_identical(
+    seen_url,
+    "https://api.openai.test/v1/batches/batch_7"
+  )
   testthat::expect_identical(res$status, "completed")
   testthat::expect_identical(res$output_file_id, "of_7")
 
-  httr2::local_mocked_responses(function(req) httr2::response(status_code = 404L))
+  httr2::local_mocked_responses(function(req) {
+    httr2::response(status_code = 404L)
+  })
   testthat::expect_error(
     get_batch(oa_http_backend(), "missing"),
     "Embedding request failed after retries"
@@ -188,7 +208,10 @@ testthat::test_that(".openai_batch_download_file writes raw content to dest", {
   dest <- file.path(tempfile("ovc_dl_"), "nested", "output.jsonl")
   out <- download(oa_http_backend(), "of_1", dest)
   testthat::expect_identical(out, dest)
-  testthat::expect_identical(seen_url, "https://api.openai.test/v1/files/of_1/content")
+  testthat::expect_identical(
+    seen_url,
+    "https://api.openai.test/v1/files/of_1/content"
+  )
   testthat::expect_true(file.exists(dest))
   testthat::expect_identical(
     readChar(dest, file.size(dest), useBytes = TRUE),
