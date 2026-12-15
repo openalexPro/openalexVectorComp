@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/vignettes/openai-batch-async.qmd" class="external-link"><code>vignettes/openai-batch-async.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/vignettes/openai-batch-async.qmd" class="external-link"><code>vignettes/openai-batch-async.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -114,10 +114,9 @@ flowchart TD
 </section><section class="section level2"><h2 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
 </h2>
 <ul>
-<li>
-<code>OVC_API_TOKEN</code> is set to a valid OpenAI API token.</li>
+<li>A valid OpenAI API token is in the keyring entry named by the <code>api_key</code> setting (default <code>"API_embedding"</code>: <code>keyring::key_set("API_embedding")</code>; to use another entry: <code>openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")</code>).</li>
 <li>Backend is configured with <code>provider = "openai"</code>.</li>
-<li>Corpus exists under <code>project_dir/&lt;corpus_name&gt;</code> with columns:
+<li>Corpus exists under <code>project_folder/&lt;corpus_name&gt;</code> with columns:
 <ul>
 <li>
 <code>id</code>, <code>title</code>, <code>abstract</code>
@@ -134,7 +133,7 @@ flowchart TD
 <span>  model <span class="op">=</span> <span class="st">"text-embedding-3-small"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OVC_API_TOKEN"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="fu">openalexEcosystemCore</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openalexEcosystemCore/man/eco_key.html" class="external-link">eco_key</a></span><span class="op">(</span><span class="st">"openalexVectorComp"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="section level2"><h2 id="step-1-submit-jobs">Step 1: Submit jobs<a class="anchor" aria-label="anchor" href="#step-1-submit-jobs"></a>
 </h2>
@@ -142,7 +141,7 @@ flowchart TD
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">submit_info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/batch_submit_openai.html">batch_submit_openai</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  backend <span class="op">=</span> <span class="va">backend</span>,</span>
 <span>  corpus_name <span class="op">=</span> <span class="st">"corpus"</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"corpus"</span>,</span>
@@ -172,13 +171,13 @@ flowchart TD
 <ul>
 <li>State file:
 <ul>
-<li><code>project_dir/openai_batch_state_label=&lt;label&gt;.json</code></li>
+<li><code>project_folder/openai_batch_state_label=&lt;label&gt;.json</code></li>
 </ul>
 </li>
 <li>Local batch artifacts:
 <ul>
 <li>
-<code>project_dir/openai_batch/model_id=&lt;...&gt;/label=&lt;...&gt;/batch=&lt;n&gt;/</code>
+<code>project_folder/openai_batch/model_id=&lt;...&gt;/label=&lt;...&gt;/batch=&lt;n&gt;/</code>
 <ul>
 <li><code>requests.jsonl</code></li>
 <li><code>manifest.parquet</code></li>
@@ -192,7 +191,7 @@ flowchart TD
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">status_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/batch_status_openai.html">batch_status_openai</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"corpus"</span>,</span>
 <span>  refresh_remote <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
@@ -218,7 +217,7 @@ flowchart TD
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">collect_info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/batch_collect_openai.html">batch_collect_openai</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  backend <span class="op">=</span> <span class="va">backend</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"corpus"</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -231,7 +230,7 @@ flowchart TD
 </h2>
 <p>Collected outputs are written to the same embedding contract used by serial embedding:</p>
 <ul>
-<li><code>project_dir/embeddings/model_id=&lt;...&gt;/label=&lt;label&gt;/batch=&lt;n&gt;/embeddings-*.parquet</code></li>
+<li><code>project_folder/embeddings/model_id=&lt;...&gt;/label=&lt;label&gt;/batch=&lt;n&gt;/embeddings-*.parquet</code></li>
 </ul>
 <p>Core columns include:</p>
 <ul>
@@ -258,9 +257,10 @@ flowchart TD
 <p>Check token in the render/session that runs submission:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OVC_API_TOKEN"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">openalexEcosystemCore</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openalexEcosystemCore/man/eco_get.html" class="external-link">eco_get</a></span><span class="op">(</span><span class="st">"openalexVectorComp"</span>, <span class="st">"api_key"</span><span class="op">)</span> <span class="co"># keyring entry</span></span>
+<span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="fu">openalexEcosystemCore</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openalexEcosystemCore/man/eco_key.html" class="external-link">eco_key</a></span><span class="op">(</span><span class="st">"openalexVectorComp"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># key found?</span></span></code></pre></div>
 </div>
-<p>If you can call the embeddings endpoint manually but package calls fail, confirm no example code overwrites <code>OVC_API_TOKEN</code> during execution.</p>
+<p>If you can call the embeddings endpoint manually but package calls fail, check that the keyring entry above holds the same token.</p>
 </section><section class="level2"><h3 id="single-oversized-records">2) Single oversized records<a class="anchor" aria-label="anchor" href="#single-oversized-records"></a>
 </h3>
 <p>Auto-splitting handles oversized <em>jobs</em>, not oversized <em>single records</em>. If one request line exceeds <code>max_job_bytes</code>, submission fails by design.</p>

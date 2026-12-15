@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/vignettes/backend-architecture.qmd" class="external-link"><code>vignettes/backend-architecture.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/vignettes/backend-architecture.qmd" class="external-link"><code>vignettes/backend-architecture.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -162,7 +162,7 @@
   participant API as embedding_endpoint
   participant FS as parquet_output
 
-  User-&gt;&gt;embed_corpus: embed_corpus(project_dir, backend=...)
+  User-&gt;&gt;embed_corpus: embed_corpus(project_folder, backend=...)
   embed_corpus-&gt;&gt;Core: backend_config(...) (if backend is NULL)
   embed_corpus-&gt;&gt;Core: backend_info(backend)
   embed_corpus-&gt;&gt;FS: Load existing hashes (id + text_hash)
@@ -231,13 +231,10 @@
 <li>Use <code>.embedding_request_base()</code> so auth is consistent.</li>
 </ol></section><section class="section level2"><h2 id="authentication-model">Authentication Model<a class="anchor" aria-label="anchor" href="#authentication-model"></a>
 </h2>
-<p>The backend layer uses one environment variable:</p>
+<p>The backend layer reads one token with <code>openalexEcosystemCore::eco_key("openalexVectorComp")</code>: the key in the keyring entry named by the <code>api_key</code> setting (default <code>"API_embedding"</code>; change it with <code>openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "&lt;entry&gt;")</code>).</p>
+<p>When a key is found, requests include:</p>
 <ul>
-<li><code>OVC_API_TOKEN</code></li>
-</ul>
-<p>When set, requests include:</p>
-<ul>
-<li><code>Authorization: Bearer &lt;OVC_API_TOKEN&gt;</code></li>
+<li><code>Authorization: Bearer &lt;token&gt;</code></li>
 </ul>
 <p>This keeps auth handling provider-agnostic.</p>
 </section><section class="section level2"><h2 id="provider-responsibilities">Provider Responsibilities<a class="anchor" aria-label="anchor" href="#provider-responsibilities"></a>
@@ -427,7 +424,7 @@
 <section class="level2"><h3 id="from-provider-api">401 / 403 from provider API<a class="anchor" aria-label="anchor" href="#from-provider-api"></a>
 </h3>
 <ul>
-<li>Check <code>OVC_API_TOKEN</code>.</li>
+<li>Check the key in the keyring entry named by <code>openalexEcosystemCore::eco_get("openalexVectorComp", "api_key")</code>.</li>
 <li>Verify token scope for the selected provider/model.</li>
 </ul></section><section class="level2"><h3 id="row-mismatch-errors">Row mismatch errors<a class="anchor" aria-label="anchor" href="#row-mismatch-errors"></a>
 </h3>

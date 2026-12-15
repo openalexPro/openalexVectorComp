@@ -37,9 +37,12 @@ flowchart TD
 
 ## Prerequisites
 
-- `OVC_API_TOKEN` is set to a valid OpenAI API token.
+- A valid OpenAI API token is in the keyring entry named by the
+  `api_key` setting (default `"API_embedding"`:
+  `keyring::key_set("API_embedding")`; to use another entry:
+  `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")`).
 - Backend is configured with `provider = "openai"`.
-- Corpus exists under `project_dir/<corpus_name>` with columns:
+- Corpus exists under `project_folder/<corpus_name>` with columns:
   - `id`, `title`, `abstract`
 
 ``` r
@@ -51,7 +54,7 @@ backend <- backend_config(
   model = "text-embedding-3-small"
 )
 
-Sys.getenv("OVC_API_TOKEN")
+!is.null(openalexEcosystemCore::eco_key("openalexVectorComp"))
 ```
 
 ## Step 1: Submit jobs
@@ -63,7 +66,7 @@ auto-splits by limits, then submits jobs.
 ``` r
 
 submit_info <- batch_submit_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   corpus_name = "corpus",
   label = "corpus",
@@ -90,9 +93,9 @@ Before any remote submission:
 ### Where state is written
 
 - State file:
-  - `project_dir/openai_batch_state_label=<label>.json`
+  - `project_folder/openai_batch_state_label=<label>.json`
 - Local batch artifacts:
-  - `project_dir/openai_batch/model_id=<...>/label=<...>/batch=<n>/`
+  - `project_folder/openai_batch/model_id=<...>/label=<...>/batch=<n>/`
     - `requests.jsonl`
     - `manifest.parquet`
 
@@ -105,7 +108,7 @@ to inspect queued jobs.
 ``` r
 
 status_df <- batch_status_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   label = "corpus",
   refresh_remote = TRUE
 )
@@ -136,7 +139,7 @@ and writes canonical embeddings parquet.
 ``` r
 
 collect_info <- batch_collect_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   label = "corpus",
   verbose = TRUE
@@ -154,7 +157,7 @@ cron).
 Collected outputs are written to the same embedding contract used by
 serial embedding:
 
-- `project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/embeddings-*.parquet`
+- `project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/embeddings-*.parquet`
 
 Core columns include:
 
@@ -181,11 +184,12 @@ Check token in the render/session that runs submission:
 
 ``` r
 
-Sys.getenv("OVC_API_TOKEN")
+openalexEcosystemCore::eco_get("openalexVectorComp", "api_key") # keyring entry
+!is.null(openalexEcosystemCore::eco_key("openalexVectorComp"))   # key found?
 ```
 
 If you can call the embeddings endpoint manually but package calls fail,
-confirm no example code overwrites `OVC_API_TOKEN` during execution.
+check that the keyring entry above holds the same token.
 
 ### 2) Single oversized records
 

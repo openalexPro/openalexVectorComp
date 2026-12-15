@@ -7,7 +7,7 @@ Parquet dataset.
 ## Usage
 
 ``` r
-score_ridge(distance_parquet, output_dir = NULL, alpha = 0.5, verbose = TRUE)
+score_ridge(distance_parquet, output = NULL, alpha = 0.5, verbose = TRUE)
 ```
 
 ## Arguments
@@ -17,7 +17,7 @@ score_ridge(distance_parquet, output_dir = NULL, alpha = 0.5, verbose = TRUE)
   Path to a Parquet dataset (file or directory) with at least columns
   `id` and `area_distance`.
 
-- output_dir:
+- output:
 
   Optional output directory. If `NULL`, defaults to replacing
   `"distance_ridge"` with `"score_ridge"` in `distance_parquet`.

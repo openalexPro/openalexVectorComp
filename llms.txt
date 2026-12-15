@@ -61,8 +61,14 @@ remotes::install_github("openalexPro/openalexVectorComp", ref = "dev")
   text-embeddings-router --model BAAI/bge-small-en-v1.5 --port 8080
   ```
 
-- For hosted embedding backends (`provider = "hf"` or `"openai"`), set
-  `OVC_API_TOKEN` in your environment.
+- For hosted embedding backends (`provider = "hf"` or `"openai"`), store
+  the bearer token in the keyring entry `API_embedding`
+  (`keyring::key_set("API_embedding")`), or point the `api_key` setting
+  to another entry:
+  `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")`.
+  Without a system keyring (CI, servers) use keyring’s environment
+  backend: `R_KEYRING_BACKEND=env` and the key in an environment
+  variable named like the entry.
 
 ## Vignettes
 
@@ -87,16 +93,16 @@ run_demo_openalex(
 ```
 
 Set `render = TRUE` to run `quarto render` directly. For hosted backends
-(`provider = "hf"` or `"openai"`), set `OVC_API_TOKEN` first. The Quarto
-file and backend YAML are placed in `demo_dir`, while all pipeline
-artifacts are written under `demo_dir/project/`.
+(`provider = "hf"` or `"openai"`), set up the API key first (see above).
+The Quarto file and backend YAML are placed in `demo_dir`, while all
+pipeline artifacts are written under `demo_dir/project/`.
 
-OpenAI-specific demo (same structure, explicit API key argument):
+OpenAI-specific demo (same structure; `api_key` defaults to the key from
+the keyring entry above):
 
 ``` r
 
 run_demo_openai(
-  api_key = Sys.getenv("OVC_API_TOKEN"),
   demo_dir = file.path(getwd(), "demos", "openai"),
   render = FALSE
 )
@@ -110,7 +116,6 @@ batch is still pending, finalize later:
 
 demo_finalize_openai_batch(
   demo_dir = file.path(getwd(), "demos", "openai"),
-  api_key = Sys.getenv("OVC_API_TOKEN"),
   label = "corpus_batch"
 )
 ```
@@ -131,20 +136,20 @@ backend <- backend_config(
 
 # 1) submit and return immediately
 batch_submit_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   label = "corpus"
 )
 
 # 2) check job status
 batch_status_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   label = "corpus"
 )
 
 # 3) collect completed jobs and write canonical embeddings parquet
 batch_collect_openai(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   label = "corpus"
 )

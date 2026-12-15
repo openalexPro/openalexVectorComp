@@ -35,7 +35,7 @@ So this call:
 
 ``` r
 
-embed_corpus(project_dir = "my_project")
+embed_corpus(project_folder = "my_project")
 ```
 
 implicitly applies default abstract cleaning before embeddings are
@@ -305,7 +305,7 @@ Default integration:
 ``` r
 
 embed_corpus(
-  project_dir = "my_project",
+  project_folder = "my_project",
   cleaner_args = list(
     mode = "balanced",
     no_abstract_policy = "keep_title_only"
@@ -335,7 +335,7 @@ my_preprocessor <- function(df, suffix = "") {
 }
 
 embed_corpus(
-  project_dir = "my_project",
+  project_folder = "my_project",
   text_preprocessor = my_preprocessor,
   cleaner_args = list(suffix = "[custom]")
 )

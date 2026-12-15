@@ -62,8 +62,11 @@ It dispatches on `provider` ∈ {`hf`, `openai`, `tei`} to internal
 - `R/backend_openai.R` — OpenAI embeddings API
 - `R/backend_tei.R` — local Text Embeddings Inference server
 
-Auth for hosted backends uses the `OVC_API_TOKEN` env var (bearer
-token). Backend configs serialize to/from YAML (`embed_model.yaml`);
+Auth for hosted backends uses
+`openalexEcosystemCore::eco_key("openalexVectorComp")` (bearer token
+from the keyring entry in the `api_key` setting, default
+`"API_embedding"`; registered in `R/zzz.R`). Backend configs serialize
+to/from YAML (`embed_model.yaml`);
 [`backend_read()`](https://openalexpro.github.io/openalexVectorComp/reference/backend_read.md)
 also accepts a legacy nested format — preserve that path when editing.
 

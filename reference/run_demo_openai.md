@@ -2,15 +2,14 @@
 
 Uses the same demo structure as
 [`run_demo_openalex()`](https://openalexpro.github.io/openalexVectorComp/reference/run_demo_openalex.md),
-but configures an OpenAI backend and requires an explicit API key
-argument. The key is set in `OVC_API_TOKEN` for the duration of the
-call.
+but configures an OpenAI backend. The key is used for the duration of
+the call, including the Quarto render.
 
 ## Usage
 
 ``` r
 run_demo_openai(
-  api_key,
+  api_key = openalexEcosystemCore::eco_key("openalexVectorComp"),
   demo_dir = file.path(getwd(), "demos", "openai"),
   render = TRUE,
   model = "text-embedding-3-small",
@@ -26,7 +25,10 @@ run_demo_openai(
 
 - api_key:
 
-  OpenAI API key. Must be a non-empty string.
+  OpenAI API key. Defaults to the key in the keyring entry named by the
+  `api_key` setting (default `"API_embedding"`), read with
+  [`openalexEcosystemCore::eco_key()`](https://rdrr.io/pkg/openalexEcosystemCore/man/eco_key.html).
+  Must be a non-empty string.
 
 - demo_dir:
 

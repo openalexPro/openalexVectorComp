@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>openalexVectorComp Development Continuity</h1>
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/DEVELOPMENT_CONTINUITY.md" class="external-link"><code>DEVELOPMENT_CONTINUITY.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/DEVELOPMENT_CONTINUITY.md" class="external-link"><code>DEVELOPMENT_CONTINUITY.md</code></a></small>
     </div>
 
 <div id="openalexvectorcomp-development-continuity" class="section level1">
@@ -81,7 +81,14 @@
 <p>Template: - Date: - Scope: - Decision: - Why: - Alternatives considered: - Impact: - Follow-up tasks:</p>
 <div class="section level3">
 <h3 id="entries">Entries<a class="anchor" aria-label="anchor" href="#entries"></a></h3>
-<ul><li><p>Date: 2026-04-01</p></li>
+<ul><li><p>Date: 2026-12-02</p></li>
+<li><p>Scope: model folder of <code><a href="reference/distance_reference_cosine.html">distance_reference_cosine()</a></code> and <code><a href="reference/distance_ridge.html">distance_ridge()</a></code></p></li>
+<li><p>Decision: one resolver <code>.resolve_embeddings_dir()</code>; <code>embeddings_dir = NULL</code> uses the only <code>model_id=</code> folder (or a flat legacy <code>embeddings/</code>), several models are an error.</p></li>
+<li><p>Why: the cosine default named the bge model even for OpenAI projects, and <code><a href="reference/distance_ridge.html">distance_ridge()</a></code> read every model folder together when there were several.</p></li>
+<li><p>Alternatives considered: pick the newest model folder (silent, surprising).</p></li>
+<li><p>Impact: calls that relied on the bge default in a multi-model project must pass <code>embeddings_dir</code>; output paths unchanged.</p></li>
+<li><p>Follow-up tasks: none.</p></li>
+<li><p>Date: 2026-04-01</p></li>
 <li><p>Scope: OpenAI demo and batch comparison robustness</p></li>
 <li><p>Decision: Implement two-phase OpenAI batch demo flow with <code><a href="reference/demo_finalize_openai_batch.html">demo_finalize_openai_batch()</a></code>.</p></li>
 <li><p>Why: Batch completion is asynchronous; render should not fail on pending jobs.</p></li>

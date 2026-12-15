@@ -9,7 +9,7 @@ into compliant OpenAI batch jobs, submits them, and returns immediately."></head
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ into compliant OpenAI batch jobs, submits them, and returns immediately."></head
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Submit OpenAI Batch jobs for corpus embeddings (asynchronous)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/R/batch_submit_openai.R" class="external-link"><code>R/batch_submit_openai.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/R/batch_submit_openai.R" class="external-link"><code>R/batch_submit_openai.R</code></a></small>
       <div class="d-none name"><code>batch_submit_openai.Rd</code></div>
     </div>
 
@@ -53,12 +53,12 @@ into compliant OpenAI batch jobs, submits them, and returns immediately.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">batch_submit_openai</span><span class="op">(</span></span>
-<span>  <span class="va">project_dir</span>,</span>
+<span>  <span class="va">project_folder</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="backend_config.html">backend_config</a></span><span class="op">(</span>provider <span class="op">=</span> <span class="st">"openai"</span><span class="op">)</span>,</span>
 <span>  corpus_name <span class="op">=</span> <span class="st">"corpus"</span>,</span>
 <span>  label <span class="op">=</span> <span class="va">corpus_name</span>,</span>
 <span>  batch_size <span class="op">=</span> <span class="fl">5000</span>,</span>
-<span>  delete_existing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  text_preprocessor <span class="op">=</span> <span class="va">clean_abstract_for_embedding</span>,</span>
 <span>  cleaner_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  save_text <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -73,7 +73,7 @@ into compliant OpenAI batch jobs, submits them, and returns immediately.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-project-dir">project_dir<a class="anchor" aria-label="anchor" href="#arg-project-dir"></a></dt>
+<dl><dt id="arg-project-folder">project_folder<a class="anchor" aria-label="anchor" href="#arg-project-folder"></a></dt>
 <dd><p>Project root directory.</p></dd>
 
 
@@ -83,7 +83,7 @@ use <code>provider = "openai"</code>.</p></dd>
 
 
 <dt id="arg-corpus-name">corpus_name<a class="anchor" aria-label="anchor" href="#arg-corpus-name"></a></dt>
-<dd><p>Folder name under <code>project_dir</code> containing the corpus
+<dd><p>Folder name under <code>project_folder</code> containing the corpus
 dataset. Defaults to <code>"corpus"</code>.</p></dd>
 
 
@@ -96,7 +96,7 @@ dataset. Defaults to <code>"corpus"</code>.</p></dd>
 requests.</p></dd>
 
 
-<dt id="arg-delete-existing">delete_existing<a class="anchor" aria-label="anchor" href="#arg-delete-existing"></a></dt>
+<dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
 <dd><p>If <code>TRUE</code>, remove existing embeddings for <code>label</code> and
 existing OpenAI batch state before submitting new jobs.</p></dd>
 

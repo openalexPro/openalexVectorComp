@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/vignettes/simplestart.qmd" class="external-link"><code>vignettes/simplestart.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/vignettes/simplestart.qmd" class="external-link"><code>vignettes/simplestart.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -110,7 +110,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/embed_corpus.html">embed_corpus</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="../reference/backend_config.html">backend_config</a></span><span class="op">(</span></span>
 <span>    provider <span class="op">=</span> <span class="st">"tei"</span>,</span>
 <span>    base_url <span class="op">=</span> <span class="st">"http://localhost:3000"</span></span>
@@ -121,7 +121,7 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/embed_corpus.html">embed_corpus</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="../reference/backend_config.html">backend_config</a></span><span class="op">(</span></span>
 <span>    provider <span class="op">=</span> <span class="st">"tei"</span>,</span>
 <span>    base_url <span class="op">=</span> <span class="st">"http://localhost:3000"</span></span>
@@ -143,7 +143,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/distance_reference_cosine.html">distance_reference_cosine</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
 <span>  embeddings_dir <span class="op">=</span> <span class="st">"model_id=BAAI_bge-small-en-v1.5"</span>,</span>
 <span>  corpus_label <span class="op">=</span> <span class="st">"corpus"</span>,</span>
 <span>  reference_label <span class="op">=</span> <span class="st">"reference"</span></span>
@@ -167,7 +167,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ridge_dist_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distance_ridge.html">distance_ridge</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"inst/ovc_demo/project"</span>,</span>
 <span>  reference_label <span class="op">=</span> <span class="st">"reference"</span>,</span>
 <span>  corpus_label <span class="op">=</span> <span class="st">"corpus"</span></span>
 <span><span class="op">)</span></span>

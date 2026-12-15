@@ -9,7 +9,7 @@ computes squared Mahalanobis distance for rows in corpus_label."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ computes squared Mahalanobis distance for rows in corpus_label."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Compute corpus distance to a reference embedding area</h1>
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/R/distance_ridge.R" class="external-link"><code>R/distance_ridge.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/R/distance_ridge.R" class="external-link"><code>R/distance_ridge.R</code></a></small>
       <div class="d-none name"><code>distance_ridge.Rd</code></div>
     </div>
 
@@ -53,13 +53,14 @@ computes squared Mahalanobis distance for rows in <code>corpus_label</code>.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">distance_ridge</span><span class="op">(</span></span>
-<span>  <span class="va">project_dir</span>,</span>
+<span>  <span class="va">project_folder</span>,</span>
 <span>  reference_label <span class="op">=</span> <span class="st">"reference"</span>,</span>
 <span>  corpus_label <span class="op">=</span> <span class="st">"corpus"</span>,</span>
 <span>  fit_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  batch_size <span class="op">=</span> <span class="fl">1e+05</span>,</span>
 <span>  regularization <span class="op">=</span> <span class="fl">1e-06</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  embeddings_dir <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -67,7 +68,7 @@ computes squared Mahalanobis distance for rows in <code>corpus_label</code>.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-project-dir">project_dir<a class="anchor" aria-label="anchor" href="#arg-project-dir"></a></dt>
+<dl><dt id="arg-project-folder">project_folder<a class="anchor" aria-label="anchor" href="#arg-project-folder"></a></dt>
 <dd><p>Project root containing <code>embeddings/</code>.</p></dd>
 
 
@@ -82,7 +83,7 @@ Defaults to <code>"reference"</code>.</p></dd>
 
 <dt id="arg-fit-path">fit_path<a class="anchor" aria-label="anchor" href="#arg-fit-path"></a></dt>
 <dd><p>Optional path to an existing reference-area fit (<code>.rds</code>). If
-<code>NULL</code>, a new fit is created at <code>project_dir/ridge_fit.rds</code>.</p></dd>
+<code>NULL</code>, a new fit is created at <code>project_folder/ridge_fit.rds</code>.</p></dd>
 
 
 <dt id="arg-batch-size">batch_size<a class="anchor" aria-label="anchor" href="#arg-batch-size"></a></dt>
@@ -97,11 +98,17 @@ inversion.</p></dd>
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical; print progress messages.</p></dd>
 
+
+<dt id="arg-embeddings-dir">embeddings_dir<a class="anchor" aria-label="anchor" href="#arg-embeddings-dir"></a></dt>
+<dd><p>Model subfolder under <code>project_folder/embeddings</code>, e.g.
+<code>"model_id=BAAI_bge-small-en-v1.5"</code>. <code>NULL</code> (default) uses the only model
+there; with several models it must be given.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisibly the model output directory under
-<code>project_dir/distance_ridge/model_id=&lt;...&gt;/corpus_label=&lt;...&gt;/reference_label=&lt;...&gt;/</code>.</p>
+<code>project_folder/distance_ridge/model_id=&lt;...&gt;/corpus_label=&lt;...&gt;/reference_label=&lt;...&gt;/</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

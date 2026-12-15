@@ -8,17 +8,17 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/inst/CITATION)
+[`inst/CITATION`](https://github.com/openalexPro/openalexVectorComp/blob/main/inst/CITATION)
 
 Krug, R. M. (2026). openalexVectorComp: Embedding Vectorization and
-Distance-Based Scoring Workflows. R package version 0.3.6.
+Distance-Based Scoring Workflows. R package version 0.4.0.
 https://doi.org/10.5281/zenodo.19607514
 
     @Manual{openalexVectorComp,
       title = {{openalexVectorComp}: Embedding Vectorization and Distance-Based Scoring Workflows},
       author = {Rainer M Krug},
       year = {2026},
-      note = {R package version 0.3.6},
+      note = {R package version 0.4.0},
       doi = {10.5281/zenodo.19607514},
       url = {https://github.com/openalexPro/openalexVectorComp},
     }

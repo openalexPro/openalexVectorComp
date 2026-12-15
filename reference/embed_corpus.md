@@ -8,11 +8,11 @@ calls the configured embedding backend, and writes Parquet batch files.
 
 ``` r
 embed_corpus(
-  project_dir = NULL,
+  project_folder = NULL,
   backend = backend_config(),
   corpus_name = "corpus",
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   text_preprocessor = clean_abstract_for_embedding,
   cleaner_args = list(),
   save_text = TRUE,
@@ -24,10 +24,10 @@ embed_corpus(
 
 ## Arguments
 
-- project_dir:
+- project_folder:
 
-  Project root directory. Must contain `project_dir/<corpus_name>` with
-  columns `id`, `title`, `abstract`.
+  Project root directory. Must contain `project_folder/<corpus_name>`
+  with columns `id`, `title`, `abstract`.
 
 - backend:
 
@@ -36,14 +36,14 @@ embed_corpus(
 
 - corpus_name:
 
-  Folder name under `project_dir` containing the corpus parquet dataset.
-  Defaults to `"corpus"`.
+  Folder name under `project_folder` containing the corpus parquet
+  dataset. Defaults to `"corpus"`.
 
 - batch_size:
 
   Number of corpus rows per Arrow scan batch.
 
-- delete_existing:
+- overwrite:
 
   If `TRUE`, old embeddings for the target model are deleted before
   processing. If `FALSE`, unchanged rows are skipped using
@@ -68,7 +68,7 @@ embed_corpus(
 - label:
 
   Partition label written under
-  `project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/`.
+  `project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/`.
   Defaults to `corpus_name`.
 
 - dry_run:
@@ -76,7 +76,7 @@ embed_corpus(
   Logical; if `TRUE`, run preprocessing and unchanged-row filtering
   without requesting embeddings or writing output files. In this mode, a
   Parquet preview file is written to
-  `project_dir/<corpus_name>_dryrun.parquet`.
+  `project_folder/<corpus_name>_dryrun.parquet`.
 
 - verbose:
 
@@ -85,4 +85,4 @@ embed_corpus(
 ## Value
 
 Invisibly the model-specific embeddings directory under
-`project_dir/embeddings/model_id=<...>/`.
+`project_folder/embeddings/model_id=<...>/`.

@@ -13,7 +13,7 @@ project/openai_batch_comparison/label=&amp;lt;label&amp;gt;/."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ project/openai_batch_comparison/label=&amp;lt;label&amp;gt;/."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Finalize OpenAI demo batch jobs and compare direct vs batch embeddings</h1>
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/R/demo_run.R" class="external-link"><code>R/demo_run.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/R/demo_run.R" class="external-link"><code>R/demo_run.R</code></a></small>
       <div class="d-none name"><code>demo_finalize_openai_batch.Rd</code></div>
     </div>
 
@@ -77,8 +77,10 @@ Comparison artifacts are written to:
 
 
 <dt id="arg-api-key">api_key<a class="anchor" aria-label="anchor" href="#arg-api-key"></a></dt>
-<dd><p>Optional OpenAI API key. If provided, it is set in
-<code>OVC_API_TOKEN</code> for the duration of this call.</p></dd>
+<dd><p>Optional OpenAI API key, used for the duration of this call.
+If <code>NULL</code> (default), the key in the keyring entry named by the <code>api_key</code>
+setting (default <code>"API_embedding"</code>) is used, read with
+<code><a href="https://rdrr.io/pkg/openalexEcosystemCore/man/eco_key.html" class="external-link">openalexEcosystemCore::eco_key()</a></code>.</p></dd>
 
 
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>

@@ -113,10 +113,10 @@ For 4M+ papers you can run the full pipeline with SPECTER2:
 
 backend <- backend_specter2_tei()
 
-embed_corpus(project_dir = "project", backend = backend, label = "corpus")
+embed_corpus(project_folder = "project", backend = backend, label = "corpus")
 
 distance_reference_cosine(
-  project_dir     = "project",
+  project_folder     = "project",
   backend         = backend,
   corpus_label    = "corpus",
   reference_label = "reference"

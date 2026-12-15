@@ -12,8 +12,8 @@ distances between all vectors in `corpus_label` and all vectors in
 
 ``` r
 distance_reference_cosine(
-  project_dir,
-  embeddings_dir = "model_id=BAAI_bge-small-en-v1.5",
+  project_folder,
+  embeddings_dir = NULL,
   corpus_label = "corpus",
   reference_label = "reference",
   batch_size = 1e+05,
@@ -24,14 +24,15 @@ distance_reference_cosine(
 
 ## Arguments
 
-- project_dir:
+- project_folder:
 
   Project root directory containing `embeddings/`.
 
 - embeddings_dir:
 
-  Model subfolder under `project_dir/embeddings`, e.g.
-  `"model_id=BAAI_bge-small-en-v1.5"`.
+  Model subfolder under `project_folder/embeddings`, e.g.
+  `"model_id=BAAI_bge-small-en-v1.5"`. `NULL` (default) uses the only
+  model there; with several models it must be given.
 
 - corpus_label:
 
@@ -57,12 +58,12 @@ distance_reference_cosine(
 ## Value
 
 Invisibly the output directory
-`project_dir/distance_reference_cosine/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
+`project_folder/distance_reference_cosine/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
 
 ## Details
 
 Embeddings are expected under:
-`project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/...`
+`project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/...`
 
 Output file:
 

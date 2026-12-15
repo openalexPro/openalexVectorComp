@@ -54,7 +54,7 @@ This example uses the demo fixture project under
 ``` r
 
 embed_corpus(
-  project_dir = "inst/ovc_demo/project",
+  project_folder = "inst/ovc_demo/project",
   backend = backend_config(
     provider = "tei",
     base_url = "http://localhost:3000"
@@ -65,7 +65,7 @@ embed_corpus(
 )
 
 embed_corpus(
-  project_dir = "inst/ovc_demo/project",
+  project_folder = "inst/ovc_demo/project",
   backend = backend_config(
     provider = "tei",
     base_url = "http://localhost:3000"
@@ -91,7 +91,7 @@ writes one file `pairwise-cosine.parquet` with:
 ``` r
 
 distance_reference_cosine(
-  project_dir = "inst/ovc_demo/project",
+  project_folder = "inst/ovc_demo/project",
   embeddings_dir = "model_id=BAAI_bge-small-en-v1.5",
   corpus_label = "corpus",
   reference_label = "reference"
@@ -122,7 +122,7 @@ to convert distances to `relevance_score`.
 ``` r
 
 ridge_dist_dir <- distance_ridge(
-  project_dir = "inst/ovc_demo/project",
+  project_folder = "inst/ovc_demo/project",
   reference_label = "reference",
   corpus_label = "corpus"
 )

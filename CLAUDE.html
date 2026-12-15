@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>CLAUDE.md</h1>
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/CLAUDE.md" class="external-link"><code>CLAUDE.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/CLAUDE.md" class="external-link"><code>CLAUDE.md</code></a></small>
     </div>
 
 <div id="claudemd" class="section level1">
@@ -85,7 +85,7 @@
 <code>R/backend_openai.R</code> — OpenAI embeddings API</li>
 <li>
 <code>R/backend_tei.R</code> — local Text Embeddings Inference server</li>
-</ul><p>Auth for hosted backends uses the <code>OVC_API_TOKEN</code> env var (bearer token). Backend configs serialize to/from YAML (<code>embed_model.yaml</code>); <code><a href="reference/backend_read.html">backend_read()</a></code> also accepts a legacy nested format — preserve that path when editing.</p>
+</ul><p>Auth for hosted backends uses <code>openalexEcosystemCore::eco_key("openalexVectorComp")</code> (bearer token from the keyring entry in the <code>api_key</code> setting, default <code>"API_embedding"</code>; registered in <code>R/zzz.R</code>). Backend configs serialize to/from YAML (<code>embed_model.yaml</code>); <code><a href="reference/backend_read.html">backend_read()</a></code> also accepts a legacy nested format — preserve that path when editing.</p>
 </div>
 <div class="section level3">
 <h3 id="pipeline-sync">Pipeline (sync)<a class="anchor" aria-label="anchor" href="#pipeline-sync"></a></h3>

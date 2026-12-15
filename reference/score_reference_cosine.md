@@ -9,7 +9,7 @@ and converts all numeric distance columns to scores.
 ``` r
 score_reference_cosine(
   distance_parquet,
-  output_dir = NULL,
+  output = NULL,
   method = c("linear", "exponential"),
   alpha = 1,
   verbose = TRUE
@@ -23,7 +23,7 @@ score_reference_cosine(
   Path to a Parquet dataset (file or directory) with first column `id`
   and one or more numeric distance columns.
 
-- output_dir:
+- output:
 
   Optional output directory. If `NULL`, defaults to replacing
   `"distance_reference_cosine"` with `"score_reference_cosine"` in

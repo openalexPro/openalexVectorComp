@@ -6,7 +6,7 @@ Collect completed OpenAI batch embedding jobs
 
 ``` r
 batch_collect_openai(
-  project_dir,
+  project_folder,
   backend = backend_config(provider = "openai"),
   label = "corpus",
   verbose = TRUE
@@ -15,7 +15,7 @@ batch_collect_openai(
 
 ## Arguments
 
-- project_dir:
+- project_folder:
 
   Project root directory.
 

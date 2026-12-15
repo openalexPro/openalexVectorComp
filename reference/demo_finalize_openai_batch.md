@@ -28,8 +28,10 @@ demo_finalize_openai_batch(
 
 - api_key:
 
-  Optional OpenAI API key. If provided, it is set in `OVC_API_TOKEN` for
-  the duration of this call.
+  Optional OpenAI API key, used for the duration of this call. If `NULL`
+  (default), the key in the keyring entry named by the `api_key` setting
+  (default `"API_embedding"`) is used, read with
+  [`openalexEcosystemCore::eco_key()`](https://rdrr.io/pkg/openalexEcosystemCore/man/eco_key.html).
 
 - label:
 

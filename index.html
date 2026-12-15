@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,7 @@
 <p>For <code>provider = "tei"</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">text-embeddings-router</span> <span class="at">--model</span> BAAI/bge-small-en-v1.5 <span class="at">--port</span> 8080</span></code></pre></div>
 </li>
-<li><p>For hosted embedding backends (<code>provider = "hf"</code> or <code>"openai"</code>), set <code>OVC_API_TOKEN</code> in your environment.</p></li>
+<li><p>For hosted embedding backends (<code>provider = "hf"</code> or <code>"openai"</code>), store the bearer token in the keyring entry <code>API_embedding</code> (<code>keyring::key_set("API_embedding")</code>), or point the <code>api_key</code> setting to another entry: <code>openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")</code>. Without a system keyring (CI, servers) use keyring’s environment backend: <code>R_KEYRING_BACKEND=env</code> and the key in an environment variable named like the entry.</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -122,11 +122,10 @@
 <span>  demo_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"demos"</span>, <span class="st">"openalex"</span><span class="op">)</span>,</span>
 <span>  render <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Set <code>render = TRUE</code> to run <code>quarto render</code> directly. For hosted backends (<code>provider = "hf"</code> or <code>"openai"</code>), set <code>OVC_API_TOKEN</code> first. The Quarto file and backend YAML are placed in <code>demo_dir</code>, while all pipeline artifacts are written under <code>demo_dir/project/</code>.</p>
-<p>OpenAI-specific demo (same structure, explicit API key argument):</p>
+<p>Set <code>render = TRUE</code> to run <code>quarto render</code> directly. For hosted backends (<code>provider = "hf"</code> or <code>"openai"</code>), set up the API key first (see above). The Quarto file and backend YAML are placed in <code>demo_dir</code>, while all pipeline artifacts are written under <code>demo_dir/project/</code>.</p>
+<p>OpenAI-specific demo (same structure; <code>api_key</code> defaults to the key from the keyring entry above):</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/run_demo_openai.html">run_demo_openai</a></span><span class="op">(</span></span>
-<span>  api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OVC_API_TOKEN"</span><span class="op">)</span>,</span>
 <span>  demo_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"demos"</span>, <span class="st">"openai"</span><span class="op">)</span>,</span>
 <span>  render <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -134,7 +133,6 @@
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/demo_finalize_openai_batch.html">demo_finalize_openai_batch</a></span><span class="op">(</span></span>
 <span>  demo_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"demos"</span>, <span class="st">"openai"</span><span class="op">)</span>,</span>
-<span>  api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OVC_API_TOKEN"</span><span class="op">)</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"corpus_batch"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>This writes comparison outputs to: <code>project/openai_batch_comparison/label=corpus_batch/</code>.</p>
@@ -151,20 +149,20 @@
 <span></span>
 <span><span class="co"># 1) submit and return immediately</span></span>
 <span><span class="fu"><a href="reference/batch_submit_openai.html">batch_submit_openai</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  backend <span class="op">=</span> <span class="va">backend</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"corpus"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2) check job status</span></span>
 <span><span class="fu"><a href="reference/batch_status_openai.html">batch_status_openai</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"corpus"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3) collect completed jobs and write canonical embeddings parquet</span></span>
 <span><span class="fu"><a href="reference/batch_collect_openai.html">batch_collect_openai</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  backend <span class="op">=</span> <span class="va">backend</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"corpus"</span></span>
 <span><span class="op">)</span></span></code></pre></div>

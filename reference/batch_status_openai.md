@@ -5,12 +5,12 @@ Inspect OpenAI batch state for a label
 ## Usage
 
 ``` r
-batch_status_openai(project_dir, label = "corpus", refresh_remote = TRUE)
+batch_status_openai(project_folder, label = "corpus", refresh_remote = TRUE)
 ```
 
 ## Arguments
 
-- project_dir:
+- project_folder:
 
   Project root directory.
 

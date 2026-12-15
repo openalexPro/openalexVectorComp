@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/vignettes/abstract-cleaning.qmd" class="external-link"><code>vignettes/abstract-cleaning.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/vignettes/abstract-cleaning.qmd" class="external-link"><code>vignettes/abstract-cleaning.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -100,7 +100,7 @@
 <code class="sourceCode R"><span><span class="va">text_preprocessor</span> <span class="op">=</span> <span class="va">clean_abstract_for_embedding</span></span></code></pre></div>
 <p>So this call:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/embed_corpus.html">embed_corpus</a></span><span class="op">(</span>project_dir <span class="op">=</span> <span class="st">"my_project"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/embed_corpus.html">embed_corpus</a></span><span class="op">(</span>project_folder <span class="op">=</span> <span class="st">"my_project"</span><span class="op">)</span></span></code></pre></div>
 <p>implicitly applies default abstract cleaning before embeddings are requested.</p>
 </section><section class="section level2"><h2 id="cleaner-contract">Cleaner Contract<a class="anchor" aria-label="anchor" href="#cleaner-contract"></a>
 </h2>
@@ -396,7 +396,7 @@
 <p>Default integration:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/embed_corpus.html">embed_corpus</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  cleaner_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    mode <span class="op">=</span> <span class="st">"balanced"</span>,</span>
 <span>    no_abstract_policy <span class="op">=</span> <span class="st">"keep_title_only"</span></span>
@@ -422,7 +422,7 @@
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/embed_corpus.html">embed_corpus</a></span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="st">"my_project"</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="st">"my_project"</span>,</span>
 <span>  text_preprocessor <span class="op">=</span> <span class="va">my_preprocessor</span>,</span>
 <span>  cleaner_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>suffix <span class="op">=</span> <span class="st">"[custom]"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>

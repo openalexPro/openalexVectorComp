@@ -148,7 +148,7 @@ sequenceDiagram
   participant CT as calibrate_threshold
 
   U->>BC: backend_config(...)
-  U->>EC: embed_corpus(project_dir, backend)
+  U->>EC: embed_corpus(project_folder, backend)
   EC->>ES: write embeddings parquet
   U->>DP: distance_reference_cosine(...)
   U->>SCP: score_reference_cosine(...)
@@ -164,29 +164,29 @@ sequenceDiagram
 [`embed_corpus()`](https://openalexpro.github.io/openalexVectorComp/reference/embed_corpus.md)
 expects:
 
-- `project_dir/corpus` as Arrow dataset
+- `project_folder/corpus` as Arrow dataset
 - columns: `id`, `title`, `abstract`
 
 ### Embeddings output
 
 Embeddings are written under:
 
-- `project_dir/embeddings/model_id=<model>/label=<label>/batch=*/embeddings-*.parquet`
+- `project_folder/embeddings/model_id=<model>/label=<label>/batch=*/embeddings-*.parquet`
 - metadata in:
-  - `project_dir/embeddings/model_id=<model>/embed_model.yaml`
+  - `project_folder/embeddings/model_id=<model>/embed_model.yaml`
 
 ### Dry-run output
 
 When `dry_run = TRUE`, no embeddings are written. Instead:
 
-- `project_dir/<corpus_name>_dryrun.parquet`
+- `project_folder/<corpus_name>_dryrun.parquet`
 
 This file supports auditing preprocessing behavior (including custom
 cleaners).
 
 ``` mermaid
 flowchart TB
-  A[project_dir/corpus] --> B[embed_corpus]
+  A[project_folder/corpus] --> B[embed_corpus]
   B --> C[model_id=.../embed_model.yaml]
   B --> D[model_id=.../label=.../batch=*/embeddings-*.parquet]
   B --> E[<corpus_name>_dryrun.parquet]
@@ -253,25 +253,25 @@ backend <- backend_config(
 )
 
 model_dir <- embed_corpus(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   label = "corpus",
   save_text = TRUE
 )
 
 embed_corpus(
-  project_dir = "my_project",
+  project_folder = "my_project",
   backend = backend,
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   label = "reference",
   save_text = TRUE
 )
 
 pairwise_dir <- distance_reference_cosine(
-  project_dir = "my_project",
+  project_folder = "my_project",
   embeddings_dir = basename(model_dir),
   corpus_label = "corpus",
   reference_label = "reference"
@@ -283,7 +283,7 @@ pairwise_score_dir <- score_reference_cosine(
 
 # Optional supervised scoring path
 scores_dir <- distance_ridge(
-  project_dir = "my_project",
+  project_folder = "my_project",
   reference_label = "reference",
   corpus_label = "corpus"
 )

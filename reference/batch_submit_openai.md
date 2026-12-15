@@ -8,12 +8,12 @@ immediately.
 
 ``` r
 batch_submit_openai(
-  project_dir,
+  project_folder,
   backend = backend_config(provider = "openai"),
   corpus_name = "corpus",
   label = corpus_name,
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   text_preprocessor = clean_abstract_for_embedding,
   cleaner_args = list(),
   save_text = TRUE,
@@ -26,7 +26,7 @@ batch_submit_openai(
 
 ## Arguments
 
-- project_dir:
+- project_folder:
 
   Project root directory.
 
@@ -38,7 +38,7 @@ batch_submit_openai(
 
 - corpus_name:
 
-  Folder name under `project_dir` containing the corpus dataset.
+  Folder name under `project_folder` containing the corpus dataset.
   Defaults to `"corpus"`.
 
 - label:
@@ -49,7 +49,7 @@ batch_submit_openai(
 
   Number of corpus rows per Arrow scan batch while preparing requests.
 
-- delete_existing:
+- overwrite:
 
   If `TRUE`, remove existing embeddings for `label` and existing OpenAI
   batch state before submitting new jobs.

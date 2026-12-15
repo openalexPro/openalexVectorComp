@@ -11,7 +11,7 @@ dataset."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@ dataset."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Convert ridge distances to ridge scores</h1>
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/R/score_ridge.R" class="external-link"><code>R/score_ridge.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/R/score_ridge.R" class="external-link"><code>R/score_ridge.R</code></a></small>
       <div class="d-none name"><code>score_ridge.Rd</code></div>
     </div>
 
@@ -55,7 +55,7 @@ dataset.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">score_ridge</span><span class="op">(</span><span class="va">distance_parquet</span>, output_dir <span class="op">=</span> <span class="cn">NULL</span>, alpha <span class="op">=</span> <span class="fl">0.5</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">score_ridge</span><span class="op">(</span><span class="va">distance_parquet</span>, output <span class="op">=</span> <span class="cn">NULL</span>, alpha <span class="op">=</span> <span class="fl">0.5</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -67,7 +67,7 @@ dataset.</p>
 at least columns <code>id</code> and <code>area_distance</code>.</p></dd>
 
 
-<dt id="arg-output-dir">output_dir<a class="anchor" aria-label="anchor" href="#arg-output-dir"></a></dt>
+<dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
 <dd><p>Optional output directory. If <code>NULL</code>, defaults to replacing
 <code>"distance_ridge"</code> with <code>"score_ridge"</code> in <code>distance_parquet</code>.</p></dd>
 

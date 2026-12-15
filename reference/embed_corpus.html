@@ -11,7 +11,7 @@ configured embedding backend, and writes Parquet batch files."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">openalexVectorComp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@ configured embedding backend, and writes Parquet batch files."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Stream a corpus dataset, embed in batches, and write Parquets</h1>
-      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/v0.3.6/R/embed_corpus.R" class="external-link"><code>R/embed_corpus.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/openalexPro/openalexVectorComp/blob/main/R/embed_corpus.R" class="external-link"><code>R/embed_corpus.R</code></a></small>
       <div class="d-none name"><code>embed_corpus.Rd</code></div>
     </div>
 
@@ -56,11 +56,11 @@ configured embedding backend, and writes Parquet batch files.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">embed_corpus</span><span class="op">(</span></span>
-<span>  project_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  project_folder <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="backend_config.html">backend_config</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  corpus_name <span class="op">=</span> <span class="st">"corpus"</span>,</span>
 <span>  batch_size <span class="op">=</span> <span class="fl">5000</span>,</span>
-<span>  delete_existing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  text_preprocessor <span class="op">=</span> <span class="va">clean_abstract_for_embedding</span>,</span>
 <span>  cleaner_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  save_text <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -74,9 +74,9 @@ configured embedding backend, and writes Parquet batch files.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-project-dir">project_dir<a class="anchor" aria-label="anchor" href="#arg-project-dir"></a></dt>
+<dl><dt id="arg-project-folder">project_folder<a class="anchor" aria-label="anchor" href="#arg-project-folder"></a></dt>
 <dd><p>Project root directory. Must contain
-<code>project_dir/&lt;corpus_name&gt;</code> with columns <code>id</code>, <code>title</code>, <code>abstract</code>.</p></dd>
+<code>project_folder/&lt;corpus_name&gt;</code> with columns <code>id</code>, <code>title</code>, <code>abstract</code>.</p></dd>
 
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
@@ -85,7 +85,7 @@ configured embedding backend, and writes Parquet batch files.</p>
 
 
 <dt id="arg-corpus-name">corpus_name<a class="anchor" aria-label="anchor" href="#arg-corpus-name"></a></dt>
-<dd><p>Folder name under <code>project_dir</code> containing the corpus
+<dd><p>Folder name under <code>project_folder</code> containing the corpus
 parquet dataset. Defaults to <code>"corpus"</code>.</p></dd>
 
 
@@ -93,7 +93,7 @@ parquet dataset. Defaults to <code>"corpus"</code>.</p></dd>
 <dd><p>Number of corpus rows per Arrow scan batch.</p></dd>
 
 
-<dt id="arg-delete-existing">delete_existing<a class="anchor" aria-label="anchor" href="#arg-delete-existing"></a></dt>
+<dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
 <dd><p>If <code>TRUE</code>, old embeddings for the target model are
 deleted before processing. If <code>FALSE</code>, unchanged rows are skipped using
 <code>id + text_hash</code>.</p></dd>
@@ -118,7 +118,7 @@ is stored.</p></dd>
 
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
 <dd><p>Partition label written under
-<code>project_dir/embeddings/model_id=&lt;...&gt;/label=&lt;label&gt;/batch=&lt;n&gt;/</code>.
+<code>project_folder/embeddings/model_id=&lt;...&gt;/label=&lt;label&gt;/batch=&lt;n&gt;/</code>.
 Defaults to <code>corpus_name</code>.</p></dd>
 
 
@@ -126,7 +126,7 @@ Defaults to <code>corpus_name</code>.</p></dd>
 <dd><p>Logical; if <code>TRUE</code>, run preprocessing and unchanged-row
 filtering without requesting embeddings or writing output files. In this
 mode, a Parquet preview file is written to
-<code>project_dir/&lt;corpus_name&gt;_dryrun.parquet</code>.</p></dd>
+<code>project_folder/&lt;corpus_name&gt;_dryrun.parquet</code>.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -136,7 +136,7 @@ mode, a Parquet preview file is written to
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisibly the model-specific embeddings directory under
-<code>project_dir/embeddings/model_id=&lt;...&gt;/</code>.</p>
+<code>project_folder/embeddings/model_id=&lt;...&gt;/</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
