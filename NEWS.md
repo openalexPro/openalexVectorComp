@@ -1,6 +1,6 @@
 # openalexVectorComp news
 
-## development version
+## 0.4.0
 
 - `distance_reference_cosine()` and `distance_ridge()` find the model folder below
   `embeddings/` the same way: `embeddings_dir = NULL` (now the default of
