@@ -20,4 +20,3 @@ embed_texts <- function(
     backend = backend
   )
 }
-

@@ -1,5 +1,33 @@
 # openalexVectorComp news
 
+## 0.4.0
+
+- `distance_reference_cosine()` and `distance_ridge()` find the model folder below
+  `embeddings/` the same way: `embeddings_dir = NULL` (now the default of
+  `distance_reference_cosine()`, was the bge model; new argument of
+  `distance_ridge()`) uses the only model, and several models are an error instead
+  of a wrong default or, in `distance_ridge()`, reading all models together.
+
+- Agent skill `openalex-vectorcomp` in `inst/skills` (STANDARD P11,
+  openalexPro/openalexPro_Ecosystem#7); install it with
+  `openalexEcosystemCore::skill_install(which = "packages")`.
+- Requires R >= 4.5, the ecosystem minimum (openalexPro/openalexPro_Ecosystem#8).
+- Breaking: the bearer token for the embedding backends now comes from
+  openalexEcosystemCore: the `api_key` setting holds the name of the keyring
+  entry (default `"API_embedding"`; change it with
+  `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "<entry>")`),
+  and the key is read with `openalexEcosystemCore::eco_key()`. The environment
+  variable `OVC_API_TOKEN` is no longer read. `run_demo_openai()`'s `api_key`
+  now defaults to that key. openalexVectorComp now imports
+  openalexEcosystemCore (openalexPro/openalexPro_Ecosystem#8).
+- **Breaking:** argument names follow STANDARD P10
+  (openalexPro/openalexPro_Ecosystem#8): `batch_collect_openai(project_folder)`,
+  `batch_status_openai(project_folder)`, `distance_reference_cosine(project_folder)`
+  and `distance_ridge(project_folder)` (was `project_dir`);
+  `batch_submit_openai(project_folder, overwrite)` and
+  `embed_corpus(project_folder, overwrite)` (was `project_dir`, `delete_existing`);
+  `score_reference_cosine(output)` and `score_ridge(output)` (was `output_dir`).
+
 ## 0.3.6
 
 - Citation: `citation("openalexVectorComp")` now cites the package with its Zenodo DOI and, separately, the openalexPro ecosystem. Added `CITATION.cff` (GitHub "Cite this repository") and `.zenodo.json` (Zenodo metadata, linking the related ecosystem packages). The author's ORCID is in `DESCRIPTION`.

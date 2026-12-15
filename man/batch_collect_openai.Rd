@@ -5,14 +5,14 @@
 \title{Collect completed OpenAI batch embedding jobs}
 \usage{
 batch_collect_openai(
-  project_dir,
+  project_folder,
   backend = backend_config(provider = "openai"),
   label = "corpus",
   verbose = TRUE
 )
 }
 \arguments{
-\item{project_dir}{Project root directory.}
+\item{project_folder}{Project root directory.}
 
 \item{backend}{Backend configuration from \code{\link[=backend_config]{backend_config()}}. Must
 use \code{provider = "openai"}.}

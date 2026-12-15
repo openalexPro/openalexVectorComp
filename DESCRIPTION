@@ -1,7 +1,7 @@
 Package: openalexVectorComp
 Type: Package
 Title: Embedding Vectorization and Distance-Based Scoring Workflows
-Version: 0.3.6
+Version: 0.4.0
 Authors@R:
     person("Rainer M", "Krug", , "Rainer@krugs.de", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-7490-0066"))
@@ -13,7 +13,7 @@ Description: R-first orchestration for text vectorization (embeddings),
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
-Depends: R (>= 4.1.0)
+Depends: R (>= 4.5)
 Imports:
     cli,
     httr2,
@@ -25,7 +25,8 @@ Imports:
     stats,
     utils,
     ggplot2,
-    jsonlite
+    jsonlite,
+    openalexEcosystemCore
 Suggests:
     knitr,
     quarto,
@@ -34,9 +35,12 @@ Suggests:
     keyring,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+Config/openalexPro/standard: 0.2
 VignetteBuilder: knitr, quarto
 URL: https://github.com/openalexPro/openalexVectorComp, https://openalexpro.github.io/openalexVectorComp/, https://doi.org/10.5281/zenodo.19607514
 BugReports: https://github.com/openalexPro/openalexVectorComp/issues
 RoxygenNote: 7.3.3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.0.0
+Remotes:
+    openalexPro/openalexEcosystemCore

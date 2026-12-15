@@ -16,8 +16,10 @@ demo_finalize_openai_batch(
 \item{demo_dir}{Demo workspace directory created by
 \code{\link[=run_demo_openai]{run_demo_openai()}} or \code{\link[=run_demo_openalex]{run_demo_openalex()}}.}
 
-\item{api_key}{Optional OpenAI API key. If provided, it is set in
-\code{OVC_API_TOKEN} for the duration of this call.}
+\item{api_key}{Optional OpenAI API key, used for the duration of this call.
+If \code{NULL} (default), the key in the keyring entry named by the \code{api_key}
+setting (default \code{"API_embedding"}) is used, read with
+\code{\link[openalexEcosystemCore:eco_key]{openalexEcosystemCore::eco_key()}}.}
 
 \item{label}{Batch embedding label to finalize. Defaults to \code{"corpus_batch"}.}
 

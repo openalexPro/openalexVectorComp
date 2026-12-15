@@ -3,60 +3,63 @@
 #' Fits (or loads) a reference-area model from `reference_label` embeddings and
 #' computes squared Mahalanobis distance for rows in `corpus_label`.
 #'
-#' @param project_dir Project root containing `embeddings/`.
+#' @param project_folder Project root containing `embeddings/`.
 #' @param reference_label Label partition used to fit the reference area.
 #'   Defaults to `"reference"`.
 #' @param corpus_label Label partition to score. Defaults to `"corpus"`.
+#' @param embeddings_dir Model subfolder under `project_folder/embeddings`, e.g.
+#'   `"model_id=BAAI_bge-small-en-v1.5"`. `NULL` (default) uses the only model
+#'   there; with several models it must be given.
 #' @param fit_path Optional path to an existing reference-area fit (`.rds`). If
-#'   `NULL`, a new fit is created at `project_dir/ridge_fit.rds`.
+#'   `NULL`, a new fit is created at `project_folder/ridge_fit.rds`.
 #' @param batch_size Approximate number of rows per Arrow scan batch.
 #' @param regularization Diagonal covariance regularization added before
 #'   inversion.
 #' @param verbose Logical; print progress messages.
 #'
 #' @return Invisibly the model output directory under
-#'   `project_dir/distance_ridge/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
+#'   `project_folder/distance_ridge/model_id=<...>/corpus_label=<...>/reference_label=<...>/`.
 #' @export
 distance_ridge <- function(
-  project_dir,
+  project_folder,
   reference_label = "reference",
   corpus_label = "corpus",
   fit_path = NULL,
   batch_size = 100000,
   regularization = 1e-6,
-  verbose = TRUE
+  verbose = TRUE,
+  embeddings_dir = NULL
 ) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
-
-  if (!is.character(reference_label) || length(reference_label) != 1 || !nzchar(trimws(reference_label))) {
+  if (
+    !is.character(reference_label) ||
+      length(reference_label) != 1 ||
+      !nzchar(trimws(reference_label))
+  ) {
     stop("`reference_label` must be a non-empty character string.")
   }
-  if (!is.character(corpus_label) || length(corpus_label) != 1 || !nzchar(trimws(corpus_label))) {
+  if (
+    !is.character(corpus_label) ||
+      length(corpus_label) != 1 ||
+      !nzchar(trimws(corpus_label))
+  ) {
     stop("`corpus_label` must be a non-empty character string.")
   }
-  if (!is.numeric(regularization) || length(regularization) != 1 || !is.finite(regularization) || regularization <= 0) {
+  if (
+    !is.numeric(regularization) ||
+      length(regularization) != 1 ||
+      !is.finite(regularization) ||
+      regularization <= 0
+  ) {
     stop("`regularization` must be a positive number.")
   }
 
   reference_label <- trimws(reference_label)
   corpus_label <- trimws(corpus_label)
 
-  embeddings <- normalizePath(file.path(project_dir, "embeddings"), mustWork = TRUE)
-
-  # Resolve embeddings model directory (model_id=...)
-  emb_path <- embeddings
+  emb <- .resolve_embeddings_dir(project_folder, embeddings_dir)
+  model_dir_emb <- emb$path
   meta_name <- "embed_model.yaml"
   legacy_meta_name <- "_tei_info.yaml"
-  model_dir_emb <- if (
-    file.exists(file.path(emb_path, meta_name)) ||
-      file.exists(file.path(emb_path, legacy_meta_name))
-  ) {
-    emb_path
-  } else {
-    subs <- list.dirs(emb_path, full.names = TRUE, recursive = FALSE)
-    subs <- subs[grepl("^model_id=", basename(subs))]
-    if (length(subs) == 1) subs[[1]] else emb_path
-  }
   if (verbose) {
     message("Using embeddings from ", model_dir_emb)
   }
@@ -67,7 +70,9 @@ distance_ridge <- function(
   )
 
   if (!("label" %in% names(ds))) {
-    stop("Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`.")
+    stop(
+      "Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`."
+    )
   }
 
   vcols <- names(ds)
@@ -78,27 +83,12 @@ distance_ridge <- function(
   vcols <- vcols[order(as.integer(sub("^V", "", vcols)))]
 
   # Output preparation -----------------------------------------------------
-  task_root <- file.path(project_dir, "distance_ridge")
+  task_root <- file.path(project_folder, "distance_ridge")
   if (!dir.exists(task_root)) {
     dir.create(task_root, recursive = TRUE)
   }
 
-  model_part <- basename(model_dir_emb)
-  if (!grepl("^model_id=", model_part)) {
-    meta_path <- file.path(model_dir_emb, meta_name)
-    if (!file.exists(meta_path)) {
-      meta_path <- file.path(model_dir_emb, legacy_meta_name)
-    }
-    if (file.exists(meta_path)) {
-      meta <- try(backend_read(meta_path), silent = TRUE)
-      if (!inherits(meta, "try-error")) {
-        mid <- meta$model %||% NULL
-        if (!is.null(mid) && nzchar(mid)) {
-          model_part <- paste0("model_id=", gsub("/", "_", mid, fixed = TRUE))
-        }
-      }
-    }
-  }
+  model_part <- emb$model_part
 
   corpus_label_part <- gsub("/", "_", corpus_label, fixed = TRUE)
   reference_label_part <- gsub("/", "_", reference_label, fixed = TRUE)
@@ -130,7 +120,7 @@ distance_ridge <- function(
     }
   }
 
-  project_root <- normalizePath(project_dir, mustWork = FALSE)
+  project_root <- normalizePath(project_folder, mustWork = FALSE)
   ridge_fit_path <- fit_path %||% file.path(project_root, "ridge_fit.rds")
 
   fit <- if (is.null(fit_path)) {
@@ -174,23 +164,39 @@ distance_ridge <- function(
 
   repeat {
     batch <- reader$read_next_batch()
-    if (is.null(batch)) break
+    if (is.null(batch)) {
+      break
+    }
 
     df <- as.data.frame(batch, stringsAsFactors = FALSE)
-    df <- df[df$label == corpus_label, c("id", vcols, intersect("batch", names(df))), drop = FALSE]
-    if (!nrow(df)) next
+    df <- df[
+      df$label == corpus_label,
+      c("id", vcols, intersect("batch", names(df))),
+      drop = FALSE
+    ]
+    if (!nrow(df)) {
+      next
+    }
 
     if (anyDuplicated(df$id)) {
       stop("Duplicate ids found in corpus label partition.")
     }
-    dup_global <- vapply(df$id, exists, logical(1), envir = seen_ids, inherits = FALSE)
+    dup_global <- vapply(
+      df$id,
+      exists,
+      logical(1),
+      envir = seen_ids,
+      inherits = FALSE
+    )
     if (any(dup_global)) {
       stop("Duplicate ids found in corpus label partition across batches.")
     }
-    for (idv in df$id) assign(idv, TRUE, envir = seen_ids)
+    for (idv in df$id) {
+      assign(idv, TRUE, envir = seen_ids)
+    }
 
     X <- as.matrix(df[, vcols, drop = FALSE])
-    if (any(!is.finite(X))) {
+    if (!all(is.finite(X))) {
       stop("Non-finite embedding values found in corpus label partition.")
     }
 
@@ -203,10 +209,19 @@ distance_ridge <- function(
     )
 
     idx <- idx + 1L
-    batch_id <- if ("batch" %in% names(df)) as.character(df$batch[[1]]) else as.character(idx)
+    batch_id <- if ("batch" %in% names(df)) {
+      as.character(df$batch[[1]])
+    } else {
+      as.character(idx)
+    }
     shard_dir <- file.path(out_model_dir, sprintf("batch=%s", batch_id))
-    if (!dir.exists(shard_dir)) dir.create(shard_dir, recursive = TRUE)
-    arrow::write_parquet(out_df, file.path(shard_dir, sprintf("ridge-area-%05d.parquet", idx)))
+    if (!dir.exists(shard_dir)) {
+      dir.create(shard_dir, recursive = TRUE)
+    }
+    arrow::write_parquet(
+      out_df,
+      file.path(shard_dir, sprintf("ridge-area-%05d.parquet", idx))
+    )
 
     scored_rows <- scored_rows + nrow(out_df)
   }
@@ -248,10 +263,19 @@ fit_ridge <- function(
   regularization = 1e-6,
   verbose = TRUE
 ) {
-  if (!is.character(reference_label) || length(reference_label) != 1 || !nzchar(trimws(reference_label))) {
+  if (
+    !is.character(reference_label) ||
+      length(reference_label) != 1 ||
+      !nzchar(trimws(reference_label))
+  ) {
     stop("`reference_label` must be a non-empty character string.")
   }
-  if (!is.numeric(regularization) || length(regularization) != 1 || !is.finite(regularization) || regularization <= 0) {
+  if (
+    !is.numeric(regularization) ||
+      length(regularization) != 1 ||
+      !is.finite(regularization) ||
+      regularization <= 0
+  ) {
     stop("`regularization` must be a positive number.")
   }
 
@@ -263,7 +287,9 @@ fit_ridge <- function(
   )
 
   if (!("label" %in% names(ds))) {
-    stop("Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`.")
+    stop(
+      "Embeddings dataset has no `label` partition. Re-embed with `embed_corpus(label = ...)`."
+    )
   }
 
   vcols <- names(ds)
@@ -283,7 +309,7 @@ fit_ridge <- function(
   }
 
   X <- as.matrix(df[, vcols, drop = FALSE])
-  if (any(!is.finite(X))) {
+  if (!all(is.finite(X))) {
     stop("Non-finite embedding values found in reference label partition.")
   }
 
@@ -302,8 +328,10 @@ fit_ridge <- function(
 
   Sigma_reg <- Sigma + diag(regularization, nrow = d, ncol = d)
   Sigma_inv <- try(solve(Sigma_reg), silent = TRUE)
-  if (inherits(Sigma_inv, "try-error") || any(!is.finite(Sigma_inv))) {
-    stop("Could not invert regularized covariance matrix; increase `regularization`.")
+  if (inherits(Sigma_inv, "try-error") || !all(is.finite(Sigma_inv))) {
+    stop(
+      "Could not invert regularized covariance matrix; increase `regularization`."
+    )
   }
 
   fit <- list(

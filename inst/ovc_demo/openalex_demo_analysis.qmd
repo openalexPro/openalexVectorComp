@@ -41,11 +41,22 @@ format:
           vertical-align: top;
         }
         </style>
+params:
+  api_key: ""
 execute:
   echo: true
   warning: true
   message: true
 ---
+
+```{r api-key, include=FALSE}
+# A key given to run_demo_openai() for this render only (else: the keyring)
+if (nzchar(params$api_key)) {
+  key_state <- getFromNamespace(".ovc_state", "openalexVectorComp")
+  key_state$api_key <- params$api_key
+}
+```
+
 
 This tutorial walks through a complete `openalexVectorComp` pipeline from raw
 corpus/reference text to distance and score outputs. It is intentionally
@@ -88,9 +99,9 @@ library(openalexVectorComp)
 
 backend <- backend_read(file.path(".", "demo_backend.yaml"))
 
-project_dir <- file.path(".", "project")
-corpus_dir <- file.path(project_dir, "corpus")
-reference_dir <- file.path(project_dir, "reference_corpus")
+project_folder <- file.path(".", "project")
+corpus_dir <- file.path(project_folder, "corpus")
+reference_dir <- file.path(project_folder, "reference_corpus")
 
 stopifnot(dir.exists(corpus_dir))
 stopifnot(dir.exists(reference_dir))
@@ -181,28 +192,28 @@ costs.
 
 ```{r dry-run-embedding-preparation}
 embed_corpus(
-  project_dir = project_dir,
+  project_folder = project_folder,
   backend = backend,
   label = "corpus",
   dry_run = TRUE,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   verbose = TRUE
 )
 
 embed_corpus(
-  project_dir = project_dir,
+  project_folder = project_folder,
   backend = backend,
   corpus_name = "reference_corpus",
   label = "reference",
   dry_run = TRUE,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   verbose = TRUE
 )
 ```
 
 ```{r inspect-dry-run}
-arrow::read_parquet(file.path(project_dir, "reference_corpus_dryrun.parquet"))
-arrow::read_parquet(file.path(project_dir, "corpus_dryrun.parquet"))
+arrow::read_parquet(file.path(project_folder, "reference_corpus_dryrun.parquet"))
+arrow::read_parquet(file.path(project_folder, "corpus_dryrun.parquet"))
 ```
 
 # Direct embedding: corpus
@@ -212,10 +223,10 @@ canonical embedding parquet shards under `project/embeddings/...`.
 
 ```{r embed-corpus-label}
 model_dir <- embed_corpus(
-  project_dir = project_dir,
+  project_folder = project_folder,
   backend = backend,
   label = "corpus",
-  delete_existing = FALSE,
+  overwrite = FALSE,
   verbose = TRUE
 )
 model_id_dir <- basename(model_dir)
@@ -227,11 +238,11 @@ We embed the reference set separately using `label = "reference"`.
 
 ```{r embed-reference-label}
 embed_corpus(
-  project_dir = project_dir,
+  project_folder = project_folder,
   backend = backend,
   corpus_name = "reference_corpus",
   label = "reference",
-  delete_existing = FALSE,
+  overwrite = FALSE,
   verbose = TRUE
 )
 ```
@@ -254,17 +265,21 @@ The batch helpers have different roles:
 `comparison_ready = FALSE` instead of error when not ready yet.
 
 ::: {.callout-tip}
+The API key is read from the keyring entry named by the `api_key` setting
+(default `"API_embedding"`): add it with `keyring::key_set("API_embedding")`,
+or use an existing entry with
+`openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "API_openai_ipbes")`.
+
 After render, check and finalize OpenAI batch jobs with:
 ```r
 openalexVectorComp::batch_status_openai(
-  project_dir = "./project",
+  project_folder = "./project",
   label = "corpus_batch",
   refresh_remote = TRUE
 )
 
 openalexVectorComp::demo_finalize_openai_batch(
   demo_dir = ".",
-  api_key = keyring::key_get("API_openai_ipbes"),
   label = "corpus_batch"
 )
 ```
@@ -279,11 +294,11 @@ if (!identical(provider_name, "openai")) {
   batch_label <- "corpus_batch"
 
   submit_info <- batch_submit_openai(
-    project_dir = project_dir,
+    project_folder = project_folder,
     backend = backend,
     corpus_name = "corpus",
     label = batch_label,
-    delete_existing = TRUE,
+    overwrite = TRUE,
     verbose = TRUE
   )
   submit_info
@@ -295,13 +310,13 @@ if (!identical(provider_name, "openai")) {
 
   for (i in seq_len(max_polls)) {
     status_df <- batch_status_openai(
-      project_dir = project_dir,
+      project_folder = project_folder,
       label = batch_label,
       refresh_remote = TRUE
     )
 
     collect_info <- batch_collect_openai(
-      project_dir = project_dir,
+      project_folder = project_folder,
       backend = backend,
       label = batch_label,
       verbose = TRUE
@@ -332,7 +347,7 @@ if (!identical(provider_name, "openai")) {
     message(
       "Run later: openalexVectorComp::demo_finalize_openai_batch(\"",
       normalizePath(getwd(), mustWork = FALSE),
-      "\", api_key = keyring::key_get(\"API_openai_ipbes\"))"
+      "\")"
     )
   } else {
     finalize_out$summary_df
@@ -348,7 +363,7 @@ and reference vectors, including centroid axes.
 
 ```{r compute-reference-cosine-distance}
 distance_dir <- distance_reference_cosine(
-  project_dir = project_dir,
+  project_folder = project_folder,
   embeddings_dir = model_id_dir,
   corpus_label = "corpus",
   reference_label = "reference",
@@ -384,7 +399,7 @@ to `relevance_score`.
 
 ```{r compute-and-score-ridge-distance}
 distance_ridge_dir <- distance_ridge(
-  project_dir = project_dir,
+  project_folder = project_folder,
   reference_label = "reference",
   corpus_label = "corpus",
   verbose = TRUE
@@ -436,6 +451,6 @@ print_tree <- function(path, prefix = "") {
   invisible(NULL)
 }
 
-cat(basename(project_dir), "/\n", sep = "")
-print_tree(project_dir)
+cat(basename(project_folder), "/\n", sep = "")
+print_tree(project_folder)
 ```

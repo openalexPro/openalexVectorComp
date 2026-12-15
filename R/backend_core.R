@@ -38,22 +38,23 @@ backend_config <- function(
     }
   }
 
-  cfg <- switch(provider,
+  cfg <- switch(
+    provider,
     hf = list(
       provider = "hf",
-      base_url = if (is.null(base_url)) "https://router.huggingface.co/hf-inference" else base_url,
-      model = if (is.null(model)) "BAAI/bge-small-en-v1.5" else model,
+      base_url = base_url %||% "https://router.huggingface.co/hf-inference",
+      model = model %||% "BAAI/bge-small-en-v1.5",
       embed_url = NULL
     ),
     openai = list(
       provider = "openai",
-      base_url = if (is.null(base_url)) "https://api.openai.com/v1" else base_url,
-      model = if (is.null(model)) "text-embedding-3-small" else model,
+      base_url = base_url %||% "https://api.openai.com/v1",
+      model = model %||% "text-embedding-3-small",
       embed_url = NULL
     ),
     tei = list(
       provider = "tei",
-      base_url = if (is.null(base_url)) "http://localhost:3000" else base_url,
+      base_url = base_url %||% "http://localhost:3000",
       model = model,
       embed_url = NULL
     )
@@ -102,8 +103,8 @@ backend_specter2_tei <- function(
   }
   backend_config(
     provider = "tei",
-    tei_url  = sprintf("http://%s:%d/embed", host, port),
-    model    = model
+    tei_url = sprintf("http://%s:%d/embed", host, port),
+    model = model
   )
 }
 
@@ -120,7 +121,8 @@ backend_info <- function(backend = backend_config()) {
   if (!is.list(backend) || is.null(backend$provider)) {
     stop("`backend` must be a configuration object from backend_config().")
   }
-  switch(backend$provider,
+  switch(
+    backend$provider,
     hf = .embedding_info_hf(backend),
     openai = .embedding_info_openai(backend),
     tei = .embedding_info_tei(backend),
@@ -131,8 +133,12 @@ backend_info <- function(backend = backend_config()) {
 #' Embed texts via configured backend
 #'
 #' Uses the configured backend adapter to embed a character vector of texts.
-#' For authenticated providers, set `OVC_API_TOKEN` in the environment. The
-#' adapter sends it as a bearer token.
+#' For authenticated providers, the token is the key in the keyring entry named
+#' by the `api_key` setting (default `"API_embedding"`; add the key with
+#' `keyring::key_set("API_embedding")` or point the setting to another entry
+#' with `openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "<entry>")`),
+#' read with [openalexEcosystemCore::eco_key()]. The adapter sends it as a
+#' bearer token.
 #'
 #' @param texts Character vector of input texts.
 #' @param backend Backend configuration from [backend_config()].
@@ -152,7 +158,8 @@ backend_embed_texts <- function(
   if (!is.list(backend) || is.null(backend$provider)) {
     stop("`backend` must be a configuration object from backend_config().")
   }
-  switch(backend$provider,
+  switch(
+    backend$provider,
     hf = .embedding_embed_texts_hf(texts, backend),
     openai = .embedding_embed_texts_openai(texts, backend),
     tei = .embedding_embed_texts_tei(texts, backend),
@@ -173,7 +180,6 @@ backend_embed_texts <- function(
 #'   [backend_config()].
 #' @export
 backend_read <- function(fn = "embed_model.yaml") {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
   meta <- yaml::read_yaml(fn)
   if (!is.list(meta)) {
     stop("`fn` does not contain a valid YAML object.")
@@ -270,11 +276,42 @@ backend_save <- function(
 .embedding_request_base <- function(url, backend) {
   req <- httr2::request(url) |>
     httr2::req_method("POST")
-  token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-  if (nzchar(token)) {
+  token <- .ovc_key()
+  if (!is.null(token)) {
     req <- httr2::req_headers(req, Authorization = paste("Bearer", token))
   }
   req
+}
+
+.no_key_hint <- function() {
+  paste0(
+    "Add it with keyring::key_set(\"API_embedding\"), or name another keyring ",
+    "entry with openalexEcosystemCore::eco_set(\"openalexVectorComp\", api_key = \"<entry>\")."
+  )
+}
+
+.ovc_state <- new.env(parent = emptyenv())
+
+# The API key: one given to the current call (.local_api_key()), else the key in
+# the keyring entry named by the `api_key` setting. "" means: no key.
+.ovc_key <- function() {
+  k <- .ovc_state$api_key
+  if (!is.null(k)) {
+    return(if (nzchar(k)) k)
+  }
+  openalexEcosystemCore::eco_key("openalexVectorComp")
+}
+
+# Use `key` (`NULL`: no key) until the frame `env` exits.
+.local_api_key <- function(key, env = parent.frame()) {
+  old <- .ovc_state$api_key
+  do.call(
+    base::on.exit,
+    list(bquote(.ovc_state$api_key <- .(old)), add = TRUE, after = FALSE),
+    envir = env
+  )
+  .ovc_state$api_key <- key %||% ""
+  invisible()
 }
 
 .embedding_as_matrix <- function(x) {
@@ -285,7 +322,7 @@ backend_save <- function(
     return(as.matrix(x))
   }
   if (is.list(x) && length(x) && is.numeric(x[[1]])) {
-    lens <- vapply(x, length, integer(1))
+    lens <- lengths(x)
     if (length(unique(lens)) != 1L) {
       stop("Backend returned vectors of inconsistent length.")
     }
@@ -304,5 +341,3 @@ backend_save <- function(
   }
   seq.int(1L, n, by = by)
 }
-
-.embedding_or <- function(x, y) if (is.null(x)) y else x

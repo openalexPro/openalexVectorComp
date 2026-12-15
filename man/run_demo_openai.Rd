@@ -5,7 +5,7 @@
 \title{Create and optionally run an OpenAI-based demo project via Quarto}
 \usage{
 run_demo_openai(
-  api_key,
+  api_key = openalexEcosystemCore::eco_key("openalexVectorComp"),
   demo_dir = file.path(getwd(), "demos", "openai"),
   render = TRUE,
   model = "text-embedding-3-small",
@@ -17,7 +17,9 @@ run_demo_openai(
 )
 }
 \arguments{
-\item{api_key}{OpenAI API key. Must be a non-empty string.}
+\item{api_key}{OpenAI API key. Defaults to the key in the keyring entry named
+by the \code{api_key} setting (default \code{"API_embedding"}), read with
+\code{\link[openalexEcosystemCore:eco_key]{openalexEcosystemCore::eco_key()}}. Must be a non-empty string.}
 
 \item{demo_dir}{Demo workspace directory. Defaults to
 \code{file.path(getwd(), "demos", "openai")}.}
@@ -44,6 +46,6 @@ Invisibly returns a list with project paths and render status.
 }
 \description{
 Uses the same demo structure as \code{\link[=run_demo_openalex]{run_demo_openalex()}}, but configures
-an OpenAI backend and requires an explicit API key argument. The key is set
-in \code{OVC_API_TOKEN} for the duration of the call.
+an OpenAI backend. The key is used for the duration of the call, including
+the Quarto render.
 }

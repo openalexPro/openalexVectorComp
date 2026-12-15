@@ -5,11 +5,11 @@
 \title{Stream a corpus dataset, embed in batches, and write Parquets}
 \usage{
 embed_corpus(
-  project_dir = NULL,
+  project_folder = NULL,
   backend = backend_config(),
   corpus_name = "corpus",
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   text_preprocessor = clean_abstract_for_embedding,
   cleaner_args = list(),
   save_text = TRUE,
@@ -19,18 +19,18 @@ embed_corpus(
 )
 }
 \arguments{
-\item{project_dir}{Project root directory. Must contain
-\verb{project_dir/<corpus_name>} with columns \code{id}, \code{title}, \code{abstract}.}
+\item{project_folder}{Project root directory. Must contain
+\verb{project_folder/<corpus_name>} with columns \code{id}, \code{title}, \code{abstract}.}
 
 \item{backend}{Backend configuration created with
 \code{\link[=backend_config]{backend_config()}}.}
 
-\item{corpus_name}{Folder name under \code{project_dir} containing the corpus
+\item{corpus_name}{Folder name under \code{project_folder} containing the corpus
 parquet dataset. Defaults to \code{"corpus"}.}
 
 \item{batch_size}{Number of corpus rows per Arrow scan batch.}
 
-\item{delete_existing}{If \code{TRUE}, old embeddings for the target model are
+\item{overwrite}{If \code{TRUE}, old embeddings for the target model are
 deleted before processing. If \code{FALSE}, unchanged rows are skipped using
 \code{id + text_hash}.}
 
@@ -46,19 +46,19 @@ text in output Parquet files as column \code{text}. If \code{FALSE}, only \code{
 is stored.}
 
 \item{label}{Partition label written under
-\verb{project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/}.
+\verb{project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/}.
 Defaults to \code{corpus_name}.}
 
 \item{dry_run}{Logical; if \code{TRUE}, run preprocessing and unchanged-row
 filtering without requesting embeddings or writing output files. In this
 mode, a Parquet preview file is written to
-\verb{project_dir/<corpus_name>_dryrun.parquet}.}
+\verb{project_folder/<corpus_name>_dryrun.parquet}.}
 
 \item{verbose}{Logical; print progress and summary messages.}
 }
 \value{
 Invisibly the model-specific embeddings directory under
-\verb{project_dir/embeddings/model_id=<...>/}.
+\verb{project_folder/embeddings/model_id=<...>/}.
 }
 \description{
 Processes a Parquet dataset without loading it fully in memory. Reads Arrow

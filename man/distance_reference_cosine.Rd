@@ -5,8 +5,8 @@
 \title{Pairwise cosine distances with centroid axis between label partitions}
 \usage{
 distance_reference_cosine(
-  project_dir,
-  embeddings_dir = "model_id=BAAI_bge-small-en-v1.5",
+  project_folder,
+  embeddings_dir = NULL,
   corpus_label = "corpus",
   reference_label = "reference",
   batch_size = 1e+05,
@@ -15,10 +15,11 @@ distance_reference_cosine(
 )
 }
 \arguments{
-\item{project_dir}{Project root directory containing \verb{embeddings/}.}
+\item{project_folder}{Project root directory containing \verb{embeddings/}.}
 
-\item{embeddings_dir}{Model subfolder under \code{project_dir/embeddings}, e.g.
-\code{"model_id=BAAI_bge-small-en-v1.5"}.}
+\item{embeddings_dir}{Model subfolder under \code{project_folder/embeddings}, e.g.
+\code{"model_id=BAAI_bge-small-en-v1.5"}. \code{NULL} (default) uses the only model
+there; with several models it must be given.}
 
 \item{corpus_label}{Label partition used as corpus side. Defaults to
 \code{"corpus"}.}
@@ -36,7 +37,7 @@ extension.}
 }
 \value{
 Invisibly the output directory
-\verb{project_dir/distance_reference_cosine/model_id=<...>/corpus_label=<...>/reference_label=<...>/}.
+\verb{project_folder/distance_reference_cosine/model_id=<...>/corpus_label=<...>/reference_label=<...>/}.
 }
 \description{
 Reads embeddings from a model-specific dataset and computes cosine distances
@@ -49,7 +50,7 @@ A centroid row/column is added to the matrix:
 }
 \details{
 Embeddings are expected under:
-\verb{project_dir/embeddings/model_id=<...>/label=<label>/batch=<n>/...}
+\verb{project_folder/embeddings/model_id=<...>/label=<label>/batch=<n>/...}
 
 Output file:
 \itemize{

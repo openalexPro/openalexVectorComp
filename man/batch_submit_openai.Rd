@@ -5,12 +5,12 @@
 \title{Submit OpenAI Batch jobs for corpus embeddings (asynchronous)}
 \usage{
 batch_submit_openai(
-  project_dir,
+  project_folder,
   backend = backend_config(provider = "openai"),
   corpus_name = "corpus",
   label = corpus_name,
   batch_size = 5000,
-  delete_existing = FALSE,
+  overwrite = FALSE,
   text_preprocessor = clean_abstract_for_embedding,
   cleaner_args = list(),
   save_text = TRUE,
@@ -21,12 +21,12 @@ batch_submit_openai(
 )
 }
 \arguments{
-\item{project_dir}{Project root directory.}
+\item{project_folder}{Project root directory.}
 
 \item{backend}{Backend configuration from \code{\link[=backend_config]{backend_config()}}. Must
 use \code{provider = "openai"}.}
 
-\item{corpus_name}{Folder name under \code{project_dir} containing the corpus
+\item{corpus_name}{Folder name under \code{project_folder} containing the corpus
 dataset. Defaults to \code{"corpus"}.}
 
 \item{label}{Embedding label partition. Defaults to \code{corpus_name}.}
@@ -34,7 +34,7 @@ dataset. Defaults to \code{"corpus"}.}
 \item{batch_size}{Number of corpus rows per Arrow scan batch while preparing
 requests.}
 
-\item{delete_existing}{If \code{TRUE}, remove existing embeddings for \code{label} and
+\item{overwrite}{If \code{TRUE}, remove existing embeddings for \code{label} and
 existing OpenAI batch state before submitting new jobs.}
 
 \item{text_preprocessor}{Text-preparation function returning \code{id}, \code{text},

@@ -127,7 +127,9 @@ plot_embeddings_umap <- function(
   )
   cols <- names(ds)
   vcols <- cols[grepl("^V[0-9]+$", cols)]
-  if (!length(vcols)) stop("No embedding columns (V1..Vd) found in dataset.")
+  if (!length(vcols)) {
+    stop("No embedding columns (V1..Vd) found in dataset.")
+  }
   vcols <- vcols[order(as.integer(sub("^V", "", vcols)))]
 
   df <- ds |>
@@ -136,7 +138,6 @@ plot_embeddings_umap <- function(
 
   # Optional sampling
   if (!is.null(sample_n) && is.finite(sample_n) && sample_n < nrow(df)) {
-    `%||%` <- function(x, y) if (is.null(x)) y else x
     set.seed(seed %||% 1)
     idx <- sample.int(nrow(df), sample_n)
     df <- df[idx, , drop = FALSE]
@@ -152,7 +153,9 @@ plot_embeddings_umap <- function(
   lab <- factor(lab, levels = label_levels)
 
   X <- as.matrix(df[, vcols, drop = FALSE])
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) {
+    set.seed(seed)
+  }
   um <- uwot::umap(
     X,
     n_neighbors = n_neighbors,
@@ -187,7 +190,11 @@ plot_embeddings_umap <- function(
       label = as.character(df$label),
       stringsAsFactors = FALSE
     )
-    out <- out[!is.na(out$id) & nzchar(out$id) & !is.na(out$label) & nzchar(out$label), , drop = FALSE]
+    out <- out[
+      !is.na(out$id) & nzchar(out$id) & !is.na(out$label) & nzchar(out$label),
+      ,
+      drop = FALSE
+    ]
     if (anyDuplicated(out$id)) {
       stop("Label mapping contains duplicated ids.")
     }

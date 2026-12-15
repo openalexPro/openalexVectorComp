@@ -16,6 +16,10 @@ Numeric matrix with one row per text and columns \code{V1..Vd}.
 }
 \description{
 Uses the configured backend adapter to embed a character vector of texts.
-For authenticated providers, set \code{OVC_API_TOKEN} in the environment. The
-adapter sends it as a bearer token.
+For authenticated providers, the token is the key in the keyring entry named
+by the \code{api_key} setting (default \code{"API_embedding"}; add the key with
+\code{keyring::key_set("API_embedding")} or point the setting to another entry
+with \code{openalexEcosystemCore::eco_set("openalexVectorComp", api_key = "<entry>")}),
+read with \code{\link[openalexEcosystemCore:eco_key]{openalexEcosystemCore::eco_key()}}. The adapter sends it as a
+bearer token.
 }

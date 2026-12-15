@@ -51,7 +51,11 @@ calibrate_threshold <- function(
   verbose = TRUE
 ) {
   stopifnot(is.character(score_col), length(score_col) == 1)
-  if (missing(labels_parquet) || is.null(labels_parquet) || !nzchar(labels_parquet)) {
+  if (
+    missing(labels_parquet) ||
+      is.null(labels_parquet) ||
+      !nzchar(labels_parquet)
+  ) {
     stop("`labels_parquet` is required and must be a valid dataset path.")
   }
 

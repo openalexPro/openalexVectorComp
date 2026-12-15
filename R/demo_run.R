@@ -35,8 +35,6 @@ run_demo_openalex <- function(
   quarto_file = "openalex_demo_analysis.qmd",
   verbose = TRUE
 ) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
-
   if (
     !is.character(demo_dir) ||
       length(demo_dir) != 1 ||
@@ -121,7 +119,9 @@ run_demo_openalex <- function(
     max_rows = max_corpus
   )
   .ovc_copy_demo_fixture(
-    src = .ovc_demo_path("ovc_demo/project/reference_corpus/reference_small.parquet"),
+    src = .ovc_demo_path(
+      "ovc_demo/project/reference_corpus/reference_small.parquet"
+    ),
     dst_dir = reference_dir,
     dst_file = "reference_small.parquet",
     max_rows = max_reference
@@ -148,12 +148,12 @@ run_demo_openalex <- function(
   if (isTRUE(render)) {
     provider <- tolower(as.character(backend$provider %||% ""))
     if (provider %in% c("hf", "openai")) {
-      token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-      if (!nzchar(token)) {
+      if (is.null(.ovc_key())) {
         stop(
-          "`OVC_API_TOKEN` is required for provider `",
+          "An API key is required for provider `",
           provider,
-          "` when `render = TRUE`."
+          "` when `render = TRUE`. ",
+          .no_key_hint()
         )
       }
     }
@@ -164,7 +164,12 @@ run_demo_openalex <- function(
     old_wd <- getwd()
     on.exit(setwd(old_wd), add = TRUE)
     setwd(demo_dir)
-    quarto::quarto_render(input = quarto_file)
+    # A key given to this call reaches the render as a parameter (see the
+    # template's api-key chunk); otherwise the render reads the keyring itself.
+    params <- if (!is.null(.ovc_state$api_key)) {
+      list(api_key = .ovc_state$api_key)
+    }
+    quarto::quarto_render(input = quarto_file, execute_params = params)
 
     rendered <- TRUE
   }
@@ -183,10 +188,12 @@ run_demo_openalex <- function(
 #' Create and optionally run an OpenAI-based demo project via Quarto
 #'
 #' Uses the same demo structure as [run_demo_openalex()], but configures
-#' an OpenAI backend and requires an explicit API key argument. The key is set
-#' in `OVC_API_TOKEN` for the duration of the call.
+#' an OpenAI backend. The key is used for the duration of the call, including
+#' the Quarto render.
 #'
-#' @param api_key OpenAI API key. Must be a non-empty string.
+#' @param api_key OpenAI API key. Defaults to the key in the keyring entry named
+#'   by the `api_key` setting (default `"API_embedding"`), read with
+#'   [openalexEcosystemCore::eco_key()]. Must be a non-empty string.
 #' @param demo_dir Demo workspace directory. Defaults to
 #'   `file.path(getwd(), "demos", "openai")`.
 #' @param render Logical; if `TRUE` (default), run `quarto render` on the
@@ -203,7 +210,7 @@ run_demo_openalex <- function(
 #' @return Invisibly returns a list with project paths and render status.
 #' @export
 run_demo_openai <- function(
-  api_key,
+  api_key = openalexEcosystemCore::eco_key("openalexVectorComp"),
   demo_dir = file.path(getwd(), "demos", "openai"),
   render = TRUE,
   model = "text-embedding-3-small",
@@ -213,23 +220,16 @@ run_demo_openai <- function(
   quarto_file = "openai_demo_analysis.qmd",
   verbose = TRUE
 ) {
-  if (!is.character(api_key) || length(api_key) != 1 || !nzchar(trimws(api_key))) {
-    stop("`api_key` must be a non-empty character string.")
+  if (
+    !is.character(api_key) || length(api_key) != 1 || !nzchar(trimws(api_key))
+  ) {
+    stop("`api_key` must be a non-empty character string. ", .no_key_hint())
   }
   if (!is.character(model) || length(model) != 1 || !nzchar(trimws(model))) {
     stop("`model` must be a non-empty character string.")
   }
 
-  old_token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-  on.exit(
-    if (nzchar(old_token)) {
-      Sys.setenv(OVC_API_TOKEN = old_token)
-    } else {
-      Sys.unsetenv("OVC_API_TOKEN")
-    },
-    add = TRUE
-  )
-  Sys.setenv(OVC_API_TOKEN = trimws(api_key))
+  .local_api_key(trimws(api_key))
 
   backend <- backend_config(
     provider = "openai",
@@ -249,15 +249,18 @@ run_demo_openai <- function(
 
   status_cmd <- paste0(
     "openalexVectorComp::batch_status_openai(\n",
-    "  project_dir = \"", out$project_dir, "\",\n",
+    "  project_folder = \"",
+    out$project_dir,
+    "\",\n",
     "  label = \"corpus_batch\",\n",
     "  refresh_remote = TRUE\n",
     ")"
   )
   finalize_cmd <- paste0(
     "openalexVectorComp::demo_finalize_openai_batch(\n",
-    "  demo_dir = \"", out$demo_dir, "\",\n",
-    "  api_key = keyring::key_get(\"API_openai_ipbes\"),\n",
+    "  demo_dir = \"",
+    out$demo_dir,
+    "\",\n",
     "  label = \"corpus_batch\"\n",
     ")"
   )
@@ -282,8 +285,10 @@ run_demo_openai <- function(
 #'
 #' @param demo_dir Demo workspace directory created by
 #'   [run_demo_openai()] or [run_demo_openalex()].
-#' @param api_key Optional OpenAI API key. If provided, it is set in
-#'   `OVC_API_TOKEN` for the duration of this call.
+#' @param api_key Optional OpenAI API key, used for the duration of this call.
+#'   If `NULL` (default), the key in the keyring entry named by the `api_key`
+#'   setting (default `"API_embedding"`) is used, read with
+#'   [openalexEcosystemCore::eco_key()].
 #' @param label Batch embedding label to finalize. Defaults to `"corpus_batch"`.
 #' @param refresh_remote Logical; forwarded to
 #'   [batch_status_openai()].
@@ -299,33 +304,37 @@ demo_finalize_openai_batch <- function(
   refresh_remote = TRUE,
   verbose = TRUE
 ) {
-  if (!is.character(demo_dir) || length(demo_dir) != 1 || !nzchar(trimws(demo_dir))) {
+  if (
+    !is.character(demo_dir) ||
+      length(demo_dir) != 1 ||
+      !nzchar(trimws(demo_dir))
+  ) {
     stop("`demo_dir` must be a non-empty character string.")
   }
   if (!is.character(label) || length(label) != 1 || !nzchar(trimws(label))) {
     stop("`label` must be a non-empty character string.")
   }
-  if (!is.null(api_key) && (!is.character(api_key) || length(api_key) != 1 || !nzchar(trimws(api_key)))) {
+  if (
+    !is.null(api_key) &&
+      (!is.character(api_key) ||
+        length(api_key) != 1 ||
+        !nzchar(trimws(api_key)))
+  ) {
     stop("`api_key` must be NULL or a non-empty character string.")
   }
-  if (!is.logical(refresh_remote) || length(refresh_remote) != 1 || is.na(refresh_remote)) {
+  if (
+    !is.logical(refresh_remote) ||
+      length(refresh_remote) != 1 ||
+      is.na(refresh_remote)
+  ) {
     stop("`refresh_remote` must be TRUE or FALSE.")
   }
   if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) {
     stop("`verbose` must be TRUE or FALSE.")
   }
 
-  old_token <- Sys.getenv("OVC_API_TOKEN", unset = "")
-  on.exit(
-    if (nzchar(old_token)) {
-      Sys.setenv(OVC_API_TOKEN = old_token)
-    } else {
-      Sys.unsetenv("OVC_API_TOKEN")
-    },
-    add = TRUE
-  )
   if (!is.null(api_key)) {
-    Sys.setenv(OVC_API_TOKEN = trimws(api_key))
+    .local_api_key(trimws(api_key))
   }
 
   demo_dir <- normalizePath(demo_dir, mustWork = FALSE)
@@ -340,7 +349,9 @@ demo_finalize_openai_batch <- function(
   }
 
   backend <- backend_read(backend_yaml)
-  provider <- tolower(as.character(if (is.null(backend$provider)) "" else backend$provider))
+  provider <- tolower(as.character(
+    backend$provider %||% ""
+  ))
   if (!identical(provider, "openai")) {
     stop("`demo_backend.yaml` must configure provider = 'openai'.")
   }
@@ -352,12 +363,15 @@ demo_finalize_openai_batch <- function(
     model_dirs <- model_dirs[grepl("^model_id=", model_dirs)]
   }
   if (length(model_dirs) > 1L) {
-    stop("Expected exactly one model_id directory in demo, found: ", paste(model_dirs, collapse = ", "))
+    stop(
+      "Expected exactly one model_id directory in demo, found: ",
+      paste(model_dirs, collapse = ", ")
+    )
   }
   model_id_dir <- if (length(model_dirs) == 1L) model_dirs[[1]] else ""
 
   status_df <- batch_status_openai(
-    project_dir = project_dir,
+    project_folder = project_dir,
     label = label,
     refresh_remote = refresh_remote
   )
@@ -373,14 +387,18 @@ demo_finalize_openai_batch <- function(
   )
   if (file.exists(state_file)) {
     collect_info <- batch_collect_openai(
-      project_dir = project_dir,
+      project_folder = project_dir,
       backend = backend,
       label = label,
       verbose = verbose
     )
   }
 
-  cmp_dir <- file.path(project_dir, "openai_batch_comparison", paste0("label=", gsub("/", "_", label, fixed = TRUE)))
+  cmp_dir <- file.path(
+    project_dir,
+    "openai_batch_comparison",
+    paste0("label=", gsub("/", "_", label, fixed = TRUE))
+  )
   comparison_parquet <- file.path(cmp_dir, "comparison.parquet")
   summary_yaml <- file.path(cmp_dir, "summary.yaml")
 
@@ -389,7 +407,11 @@ demo_finalize_openai_batch <- function(
   comparison_df <- data.frame()
   summary_df <- data.frame()
 
-  batch_path <- file.path(emb_root, model_id_dir, paste0("label=", gsub("/", "_", label, fixed = TRUE)))
+  batch_path <- file.path(
+    emb_root,
+    model_id_dir,
+    paste0("label=", gsub("/", "_", label, fixed = TRUE))
+  )
   batch_df <- tryCatch(
     arrow::open_dataset(
       batch_path,
@@ -401,7 +423,8 @@ demo_finalize_openai_batch <- function(
 
   if (!file.exists(state_file)) {
     message_txt <- paste0(
-      "No batch submission state found for label `", label,
+      "No batch submission state found for label `",
+      label,
       "`. Submit the batch first, then rerun finalize."
     )
   } else if (!nzchar(model_id_dir) || !nrow(batch_df)) {
@@ -515,7 +538,7 @@ demo_finalize_openai_batch <- function(
     stop("Batch embeddings are empty for label `", batch_label, "`.")
   }
 
-  vcols <- grep("^V[0-9]+$", names(direct_df), value = TRUE)
+  vcols <- grepv("^V[0-9]+$", names(direct_df))
   vcols <- vcols[vcols %in% names(batch_df)]
   if (!length(vcols)) {
     stop("Could not find common embedding columns (V1..Vd) for comparison.")
@@ -536,7 +559,9 @@ demo_finalize_openai_batch <- function(
 
   row_cosine <- function(a, b) {
     denom <- sqrt(sum(a * a)) * sqrt(sum(b * b))
-    if (!is.finite(denom) || denom == 0) return(NA_real_)
+    if (!is.finite(denom) || denom == 0) {
+      return(NA_real_)
+    }
     sum(a * b) / denom
   }
 
@@ -559,7 +584,10 @@ demo_finalize_openai_batch <- function(
   )
   summary_df <- data.frame(
     matched_ids = nrow(comparison_df),
-    mean_cosine_similarity = mean(comparison_df$cosine_similarity, na.rm = TRUE),
+    mean_cosine_similarity = mean(
+      comparison_df$cosine_similarity,
+      na.rm = TRUE
+    ),
     min_cosine_similarity = min(comparison_df$cosine_similarity, na.rm = TRUE),
     max_abs_diff = max(comparison_df$max_abs_diff, na.rm = TRUE),
     stringsAsFactors = FALSE

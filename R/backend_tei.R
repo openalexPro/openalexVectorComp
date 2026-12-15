@@ -1,6 +1,4 @@
 .embedding_info_tei <- function(backend) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
-
   embed_url <- backend$embed_url
   if (is.null(embed_url) || !nzchar(embed_url)) {
     embed_url <- paste0(backend$base_url, "/embed")
@@ -39,10 +37,10 @@
 }
 
 .embedding_embed_texts_tei <- function(texts, backend) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
-
   info <- .embedding_info_tei(backend)
-  embed_url <- info$raw$server$embed_url %||% info$raw$embed_url %||% paste0(backend$base_url, "/embed")
+  embed_url <- info$raw$server$embed_url %||%
+    info$raw$embed_url %||%
+    paste0(backend$base_url, "/embed")
   max_batch <- as.integer(backend$max_batch_size %||% info$max_batch_size)
   starts <- .embedding_batch_starts(length(texts), max_batch)
   emb_list <- vector("list", length(starts))
@@ -80,7 +78,6 @@
 }
 
 .embedding_probe_tei <- function(embed_url) {
-  `%||%` <- function(x, y) if (is.null(x)) y else x
   base <- sub("/embed/?$", "", embed_url)
   base <- sub("/+$", "", base)
   info_url <- paste0(base, "/info")

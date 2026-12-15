@@ -4,10 +4,10 @@
 \alias{batch_status_openai}
 \title{Inspect OpenAI batch state for a label}
 \usage{
-batch_status_openai(project_dir, label = "corpus", refresh_remote = TRUE)
+batch_status_openai(project_folder, label = "corpus", refresh_remote = TRUE)
 }
 \arguments{
-\item{project_dir}{Project root directory.}
+\item{project_folder}{Project root directory.}
 
 \item{label}{Embedding label.}
 

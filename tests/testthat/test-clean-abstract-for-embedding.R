@@ -12,7 +12,16 @@ testthat::test_that("clean_abstract_for_embedding returns required columns and s
   out2 <- clean_abstract_for_embedding(df)
 
   testthat::expect_true(all(c("id", "text", "text_hash") %in% names(out1)))
-  testthat::expect_true(all(c("text_quality", "abstract_raw_present", "abstract_kept", "discard_reason", "cleaning_mode") %in% names(out1)))
+  testthat::expect_true(all(
+    c(
+      "text_quality",
+      "abstract_raw_present",
+      "abstract_kept",
+      "discard_reason",
+      "cleaning_mode"
+    ) %in%
+      names(out1)
+  ))
   testthat::expect_equal(out1$text_hash, out2$text_hash)
 })
 
@@ -23,7 +32,10 @@ testthat::test_that("clean_abstract_for_embedding handles missing abstracts by p
     abstract = c(NA_character_, "No abstract available"),
     stringsAsFactors = FALSE
   )
-  keep <- clean_abstract_for_embedding(df, no_abstract_policy = "keep_title_only")
+  keep <- clean_abstract_for_embedding(
+    df,
+    no_abstract_policy = "keep_title_only"
+  )
   testthat::expect_equal(nrow(keep), 2L)
   testthat::expect_true(all(grepl("^Title: ", keep$text)))
 
@@ -40,14 +52,21 @@ testthat::test_that("clean_abstract_for_embedding removes duplicated title prefi
   )
   out <- clean_abstract_for_embedding(df, mode = "lenient")
   testthat::expect_equal(nrow(out), 1L)
-  testthat::expect_false(grepl("Abstract: Biodiversity loss and resilience are", out$text, fixed = TRUE))
+  testthat::expect_false(grepl(
+    "Abstract: Biodiversity loss and resilience are",
+    out$text,
+    fixed = TRUE
+  ))
 })
 
 testthat::test_that("clean_abstract_for_embedding detects placeholder and boilerplate", {
   df <- data.frame(
     id = c("W1", "W2"),
     title = c("A valid title text", "Another valid title text"),
-    abstract = c("No abstract available", "Copyright Elsevier all rights reserved"),
+    abstract = c(
+      "No abstract available",
+      "Copyright Elsevier all rights reserved"
+    ),
     stringsAsFactors = FALSE
   )
   out <- clean_abstract_for_embedding(
@@ -67,13 +86,24 @@ testthat::test_that("clean_abstract_for_embedding mode thresholds differ", {
     abstract = txt,
     stringsAsFactors = FALSE
   )
-  lenient <- clean_abstract_for_embedding(df, mode = "lenient", no_abstract_policy = "discard")
-  strict <- clean_abstract_for_embedding(df, mode = "strict", no_abstract_policy = "discard")
+  lenient <- clean_abstract_for_embedding(
+    df,
+    mode = "lenient",
+    no_abstract_policy = "discard"
+  )
+  strict <- clean_abstract_for_embedding(
+    df,
+    mode = "strict",
+    no_abstract_policy = "discard"
+  )
   testthat::expect_gte(nrow(lenient), nrow(strict))
 })
 
 testthat::test_that("clean_abstract_for_embedding validates its input", {
-  testthat::expect_error(clean_abstract_for_embedding("x"), "`df` must be a data frame")
+  testthat::expect_error(
+    clean_abstract_for_embedding("x"),
+    "`df` must be a data frame"
+  )
   testthat::expect_error(
     clean_abstract_for_embedding(data.frame(id = "a", title = "t")),
     "`df` must contain columns: abstract"
